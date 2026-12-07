@@ -79,7 +79,7 @@ Non-obvious choices, and why.
   hand-written CSS with Statle's React and Mantine.
 - **The kit is a public GitHub repository with tagged releases**, and is not
   published to any registry. Each game installs one pinned tag
-  (`github:joewdavies/minigame-kit#v0.2.0`), and the lockfile records its commit.
+  (`github:joewdavies/minigame-kit#v0.2.1`), and the lockfile records its commit.
   To move to a newer kit, change the tag and check the screenshots.
 - **Size budget 220 KB** (about 202 KB): React and Mantine. The statistics' world
   map loads when statistics are first opened.
