@@ -1,0 +1,41 @@
+{
+  "name": "trainle",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "size": "node scripts/check-bundle-size.js",
+    "screenshots": "node scripts/screenshots.js",
+    "icons": "node scripts/icons.js",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run size && npm run test:e2e"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
