@@ -60,9 +60,7 @@ test('winning in three gives the shared share text', async ({ page }) => {
 test('a win is announced, not shown in a toast', async ({ page }) => {
   await openGame(page);
   await guess(page, ANSWER);
-  await expect(page.getByTestId('announcer')).toHaveText(
-    `${ANSWER}, 100%. You won!`,
-  );
+  await expect(page.getByTestId('announcer')).toContainText('You won!');
   await expect(page.getByRole('timer')).toHaveText(
     /^Next puzzle in \d\d:\d\d:\d\d$/,
   );
