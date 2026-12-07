@@ -4,14 +4,18 @@ const port = Number(process.env.E2E_PORT ?? 4317);
 // Set PW_CHANNEL=msedge to use an installed browser instead of Playwright's.
 const channel = process.env.PW_CHANNEL;
 
-// Chromium everywhere; the projects differ in viewport, pixel ratio and touch.
-const device = (name: string) => {
-  return {
-    ...devices[name]!,
-    defaultBrowserType: 'chromium' as const,
-    channel,
-  };
-};
+// The projects differ in viewport, pixel ratio and touch. In CI the iPhone one
+// also runs on WebKit, Safari's engine; locally everything runs on Chromium
+// unless PW_WEBKIT is set.
+const device = (name: string) => ({
+  ...devices[name]!,
+  defaultBrowserType: 'chromium' as const,
+  channel,
+});
+const iphone =
+  process.env.CI || process.env.PW_WEBKIT
+    ? devices['iPhone 13']!
+    : device('iPhone 13');
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -24,7 +28,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'iphone', use: device('iPhone 13') },
+    { name: 'iphone', use: iphone },
     { name: 'pixel', use: device('Pixel 7') },
     { name: 'desktop', use: device('Desktop Chrome') },
   ],

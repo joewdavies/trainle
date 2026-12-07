@@ -88,7 +88,7 @@ Non-obvious choices, and why.
   transform.
 - **System fonts**, no web fonts or third-party requests.
 - **No analytics**, although Statle uses GoatCounter.
-- **Browser tests use Chromium** for all three viewports, including the iPhone
-  one, so Safari's engine is not covered.
+- **Browser tests** run the iPhone viewport on WebKit (Safari's engine) in CI.
+  Locally everything runs on Chromium unless `PW_WEBKIT=1` is set.
 - **npm**, matching Statle. CI uses the current Node LTS.
 - **Licence:** Apache 2.0 with NOTICE, as Statle; data under its own terms.

@@ -45,7 +45,8 @@ npm run check      # everything CI runs
 ```
 
 Playwright needs a browser: `npx playwright install chromium`, or set
-`PW_CHANNEL=msedge` (or `chrome`) to use an installed one.
+`PW_CHANNEL=msedge` (or `chrome`) to use an installed one. CI also runs the
+iPhone tests on WebKit; set `PW_WEBKIT=1` to do the same locally.
 
 `npm run screenshots` retakes the pictures above and `npm run icons` redraws the
 app icons.
@@ -73,7 +74,8 @@ Check [`pipeline/report.md`](pipeline/report.md) afterwards.
 
 The **Rebuild map data** workflow does the same on GitHub and opens a pull
 request. It needs _Settings → Actions → General → Allow GitHub Actions to create
-and approve pull requests_. GitHub does not start CI for pull requests opened
+and approve pull requests_. Untick **Open a pull request** for a dry run that
+only builds, tests and uploads the report. GitHub does not start CI for pull requests opened
 this way; close and reopen the pull request to run it.
 
 ## Data sources and licences

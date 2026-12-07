@@ -46,7 +46,7 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | EST | Estonia | 949 | 1,441 | -34% | 0 | 3 | 100% | 12.6 |  |
 | ETH | Ethiopia | 937 | 659 | +42% | 0 | 2 | 100% | 16.5 | OSM also maps the Awash–Weldiya line, which has seen little or no service. |
 | FIN | Finland | 5,471 | 5,918 | -8% | 569 | 2 | 100% | 37.9 |  |
-| FRA | France | 26,379 | 27,860 | -5% | 3,662 | 1 | 98% | 40.8 |  |
+| FRA | France | 26,379 | 27,860 | -5% | 3,662 | 1 | 98% | 40.7 |  |
 | GAB | Gabon | 648 | 649 | -0% | 0 | 3 | 100% | 8.7 |  |
 | GEO | Georgia | 1,232 | 1,363 | -10% | 0 | 3 | 99% | 7.3 |  |
 | DEU | Germany | 33,387 | 39,379 | -15% | 2,838 | 1 | 98% | 47.3 |  |
