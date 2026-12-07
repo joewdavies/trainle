@@ -27,7 +27,7 @@ CMR: { en: "Camrail's main line links the port of Douala with Yaoundé and Ngaou
 COD: { en: "The country's railways were largely built to fill gaps in river transport on the Congo system.", es: "Gran parte de los ferrocarriles del país se construyeron para salvar los tramos no navegables del río Congo." }
 COG: { en: "The Congo–Ocean Railway links Brazzaville with the port of Pointe-Noire.", es: "El ferrocarril Congo-Océano une Brazzaville con el puerto de Pointe-Noire." }
 COL: { en: "Colombia's mountains split its railways, which today mostly carry freight such as coal.", es: "Las montañas fragmentan los ferrocarriles de Colombia, que hoy llevan sobre todo mercancías como carbón." }
-CUB: { en: "Cuba opened its first railway in 1837, before Spain had one of its own.", es: "Cuba abrió su primer ferrocarril en 1837, antes de que España tuviera uno." }
+CUB: { en: "Cuba opened its first railway in 1837, more than a decade before mainland Spain had one.", es: "Cuba abrió su primer ferrocarril en 1837, más de una década antes que la España peninsular." }
 CZE: { en: "Czechia has one of the densest railway networks in the world.", es: "Chequia tiene una de las redes ferroviarias más densas del mundo." }
 DEU: { en: "Germany's first steam railway ran from Nuremberg to Fürth in 1835.", es: "El primer ferrocarril de vapor de Alemania circuló de Núremberg a Fürth en 1835." }
 DNK: { en: "The Great Belt fixed link replaced train ferries between Funen and Zealand in 1997.", es: "El enlace fijo del Gran Belt sustituyó en 1997 a los transbordadores de trenes entre Fionia y Selandia." }
@@ -37,7 +37,7 @@ ESP: { en: "Spain has the longest high-speed network in Europe, radiating from M
 EST: { en: "Estonia's railways use the broad gauge of the former Russian Empire.", es: "Los ferrocarriles de Estonia usan el ancho del antiguo Imperio ruso." }
 ETH: { en: "An electric standard-gauge line from Addis Ababa to Djibouti replaced the old French-built metre-gauge route.", es: "Una línea eléctrica de ancho internacional de Adís Abeba a Yibuti sustituyó a la antigua vía métrica francesa." }
 FIN: { en: "Finland's trains run on a broad gauge, a legacy of its time within the Russian Empire.", es: "Los trenes de Finlandia usan vía ancha, herencia de su etapa en el Imperio ruso." }
-FRA: { en: "France opened Europe's first dedicated high-speed line, from Paris to Lyon, in 1981.", es: "Francia abrió en 1981 la primera línea europea específica de alta velocidad, de París a Lyon." }
+FRA: { en: "France's first high-speed line, from Paris to Lyon, opened in 1981.", es: "La primera línea de alta velocidad de Francia, de París a Lyon, se abrió en 1981." }
 GAB: { en: "The Trans-Gabon Railway runs from near Libreville to Franceville through rainforest.", es: "El ferrocarril Transgabonés va desde las cercanías de Libreville hasta Franceville a través de la selva." }
 GBR: { en: "The Stockton and Darlington Railway opened in 1825, the start of the public steam railway.", es: "El ferrocarril de Stockton a Darlington abrió en 1825, el inicio del tren público de vapor." }
 GEO: { en: "Georgia's main line crosses the country from the Black Sea to Tbilisi and on to Azerbaijan.", es: "La línea principal de Georgia cruza el país desde el mar Negro hasta Tiflis y sigue a Azerbaiyán." }
@@ -45,7 +45,7 @@ GHA: { en: "Ghana's railways were built to carry cocoa, timber and minerals to t
 GIN: { en: "Mining lines carrying bauxite are among Guinea's busiest railways.", es: "Las líneas mineras de bauxita están entre los ferrocarriles más activos de Guinea." }
 GRC: { en: "The Peloponnese was long served by its own metre-gauge network.", es: "El Peloponeso tuvo durante mucho tiempo su propia red de vía métrica." }
 HRV: { en: "Croatia's lines to the coast climb through the karst mountains to Rijeka and Split.", es: "Las líneas croatas hacia la costa atraviesan las montañas kársticas hasta Rijeka y Split." }
-HUN: { en: "Budapest's Metro Line 1 of 1896 was the first underground railway in continental Europe.", es: "La línea 1 del metro de Budapest, de 1896, fue el primer ferrocarril subterráneo de la Europa continental." }
+HUN: { en: "Budapest's Metro Line 1 of 1896 was the first electric underground railway on the European mainland.", es: "La línea 1 del metro de Budapest, de 1896, fue el primer metro eléctrico de la Europa continental." }
 IDN: { en: "Indonesia opened Southeast Asia's first high-speed line, from Jakarta to Bandung, in 2023.", es: "Indonesia abrió en 2023 la primera línea de alta velocidad del sudeste asiático, de Yakarta a Bandung." }
 IND: { en: "Indian Railways carries billions of passengers every year.", es: "Los ferrocarriles de la India transportan miles de millones de pasajeros cada año." }
 IRL: { en: "Ireland's trains use an unusual gauge of 1,600 mm.", es: "Los trenes de Irlanda usan un ancho poco común de 1600 mm." }
