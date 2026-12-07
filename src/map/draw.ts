@@ -62,6 +62,15 @@ export function prepare(
   };
 }
 
+/** The railways are the puzzle: coasts and borders stay thinner than they are. */
+export const LINE_WIDTHS = {
+  neighbours: 0.5,
+  water: 0.7,
+  border: 0.7,
+  rail: 1.3,
+  highspeed: 2.6,
+};
+
 type DrawOptions = {
   view: View;
   ratio: number;
@@ -102,11 +111,17 @@ export function draw(
     context.stroke(path);
   };
 
-  stroke('neighbours', map.paths.neighbours, colours.neighbours, 0.9);
-  stroke('water', map.paths.water, colours.water, 1.1);
-  stroke('border', map.paths.border, colours.border, 1.3);
-  stroke('rail', map.paths.rail, colours.rail, 1);
-  stroke('rail', map.paths.highspeed, colours.highspeed, 2.6);
+  const widths = LINE_WIDTHS;
+  stroke(
+    'neighbours',
+    map.paths.neighbours,
+    colours.neighbours,
+    widths.neighbours,
+  );
+  stroke('water', map.paths.water, colours.water, widths.water);
+  stroke('border', map.paths.border, colours.border, widths.border);
+  stroke('rail', map.paths.rail, colours.rail, widths.rail);
+  stroke('rail', map.paths.highspeed, colours.highspeed, widths.highspeed);
 
   const dot = (x: number, y: number, radius: number, fill: string) => {
     context.beginPath();

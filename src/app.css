@@ -1,7 +1,8 @@
 /* The railway map; everything else is the kit's. */
 .rail-map {
   position: relative;
-  height: min(46dvh, 420px);
+  /* From the screen's height, so the input below stays on it. */
+  height: min(52dvh, 440px);
   min-height: 220px;
   overflow: hidden;
   border-radius: var(--mantine-radius-sm);
@@ -70,5 +71,5 @@
 /* The answer's map stands where Statle has its globe. */
 .rail-map-answer {
   width: 100%;
-  margin-top: var(--mantine-spacing-md);
+  margin-top: var(--mgk-gap);
 }

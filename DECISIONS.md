@@ -89,6 +89,8 @@ Non-obvious choices, and why.
 - **Where the brief and Statle differed, Statle won:** there are no statistics on
   the game-over screen, only "New puzzle at
   local midnight" and the statistics button.
+- **Map lines:** coastlines and borders are drawn thinner than the railways,
+  which are the puzzle (`LINE_WIDTHS` in `src/map/draw.ts`).
 - **Practice mode and the first-visit instructions are gone.** Saved games from
   the first release are carried over by `src/lib/migrate.ts`; its totals-only
   statistics are rebuilt from the saved days.
