@@ -1,3 +1,114 @@
-# Trainle
+# 🚆 Trainle
 
-A daily geography game: guess the country from its railway network.
+A daily geography game: one mystery country, only its railway network, six
+guesses. A sister game to [Statle](https://joewdavies.github.io/statle/).
+
+**Play: <https://joewdavies.github.io/trainle/>**
+
+| Start                                                            | After four guesses                                               | Solved                                                         | Dark mode                                       |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
+| ![Only the railways, high-speed lines in orange](docs/start.png) | ![Coastline, cities, capital and border added](docs/playing.png) | ![Labelled map with the answer and rail lengths](docs/won.png) | ![India's network on a dark map](docs/dark.png) |
+
+## How to play
+
+1. You see only the country's railways. Thick orange lines are high-speed.
+2. Guess a country. Any country or territory counts, and common aliases work
+   ("UK", "USA", "Czech Republic").
+3. A wrong guess shows the distance, direction and proximity to the answer, and
+   adds a layer to the map: coastline and large lakes, then major cities, the
+   capital, the border and finally the neighbouring countries.
+4. The network is always fitted to the frame, so its size gives nothing away.
+
+The shared result has no spoilers: 🟥 far, 🟨 close (85 % or more), 🟩 correct.
+
+```
+Trainle #42 🚆 3/6
+🟥🟨🟩
+joewdavies.github.io/trainle
+```
+
+Practice mode gives unlimited random countries and does not touch your
+statistics. Everything is stored in your browser: there are no accounts, ads or
+trackers.
+
+## Run locally
+
+Needs Node.js (current LTS).
+
+```sh
+npm ci
+npm run dev        # http://localhost:5173/trainle/
+npm test           # unit tests
+npm run build      # type check and production build in dist/
+npm run test:e2e   # browser tests against the build
+npm run check      # everything CI runs
+```
+
+Playwright needs a browser: `npx playwright install chromium`, or set
+`PW_CHANNEL=msedge` (or `chrome`) to use an installed one.
+
+`npm run screenshots` retakes the pictures above and `npm run icons` redraws the
+app icons.
+
+## Rebuild the data
+
+The processed data in `public/data` is committed, so the site builds without
+Python. To refresh it (Python 3.11 or later, about 200 MB of downloads, a few
+minutes):
+
+```sh
+pip install -r pipeline/requirements.txt
+python pipeline/fetch.py            # raw files into pipeline/cache (not committed)
+python pipeline/build.py            # writes public/data and pipeline/report.md
+npm test                            # checks the new data
+```
+
+`fetch.py` keeps what it already has; add `--force` to download again.
+`build.py --only ESP,JPN` builds a quick subset while developing, but writes
+only those countries, so run a full build before committing.
+
+Settings, exclusions, difficulty overrides and aliases are in
+`pipeline/config.yaml`; the end-of-game facts are in `pipeline/facts.yaml`.
+Check [`pipeline/report.md`](pipeline/report.md) afterwards.
+
+The **Rebuild map data** workflow does the same on GitHub and opens a pull
+request. It needs _Settings → Actions → General → Allow GitHub Actions to create
+and approve pull requests_. GitHub does not start CI for pull requests opened
+this way; close and reopen the pull request to run it.
+
+## Data sources and licences
+
+| Data                      | Source                                                                                                | Licence                            |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Railways                  | [OpenStreetMap](https://www.openstreetmap.org/copyright), via [QLever](https://qlever.dev/osm-planet) | © OpenStreetMap contributors, ODbL |
+| Boundaries, places, water | [Natural Earth](https://www.naturalearthdata.com/) 1:10m                                              | Public domain                      |
+| Length check only         | CIA World Factbook, via [factbook.json](https://github.com/factbook/factbook.json)                    | Public domain                      |
+
+The files in `public/data` that contain railways are a derived database under the
+[ODbL](https://opendatacommons.org/licenses/odbl/). The code is under the
+Apache License 2.0 (see `LICENSE` and `NOTICE`).
+
+Borders shown do not imply any position on disputed territories. Trainle is not
+affiliated with the Melbourne train-station game at trainle.fun.
+
+## How the daily schedule works
+
+- A new puzzle starts at your local midnight. Puzzle #1 is 7 December 2026.
+- There is no server. Each browser replays the schedule from launch: for every
+  day, a random generator seeded with the date picks one country that has not
+  appeared in the last 100 days.
+- Monday and Tuesday are easy (difficulty 1), Wednesday to Friday medium,
+  weekends hard.
+- Because the schedule is computed from the list of countries, **adding or
+  removing a country, or changing a difficulty, reshuffles it**. A game already
+  started keeps its country. Merge data refreshes that change the list with that
+  in mind.
+
+## Deployment
+
+A push to `main` builds and deploys to GitHub Pages (`deploy.yml`). The
+repository has to be public (or on a paid plan) with _Settings → Pages → Source:
+GitHub Actions_; while it is private the workflow is skipped. `ci.yml` lints,
+type-checks, tests, builds and checks the bundle size on every push.
+
+Design choices are recorded in [`DECISIONS.md`](DECISIONS.md).
