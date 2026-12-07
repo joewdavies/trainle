@@ -9,6 +9,7 @@ import argparse
 import gzip
 import shutil
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -43,7 +44,11 @@ def download(url: str, dest: Path, data: bytes | None = None, headers: dict | No
                 partial.replace(dest)
             return
         except OSError as error:
-            if attempt == 4:
+            # A refusal will not change on retry; show the reason given.
+            refused = isinstance(error, urllib.error.HTTPError) and error.code == 403
+            if refused:
+                print(error.read(600).decode("utf-8", "replace"))
+            if refused or attempt == 4:
                 raise
             wait = 30 * 2**attempt
             print(f"  {error}; retrying in {wait}s")

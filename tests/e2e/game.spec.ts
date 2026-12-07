@@ -163,14 +163,44 @@ test('the map zooms and resets', async ({ page }) => {
   await openGame(page);
   const canvas = page.locator('canvas');
   // The drawing itself: a screenshot would include the buttons over the map.
-  const pixels = () =>
-    canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
-  await expect.poll(async () => (await pixels()).length).toBeGreaterThan(5000);
-  const before = await pixels();
-  await page.getByRole('button', { name: 'Zoom in' }).click();
-  await expect.poll(async () => (await pixels()) === before).toBe(false);
-  await page.getByRole('button', { name: 'Reset view' }).click();
-  await expect.poll(async () => (await pixels()) === before).toBe(true);
+  await expect
+    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL().length))
+    .toBeGreaterThan(5000);
+  // Colour values differing from the first call. Browsers do not redraw bit for
+  // bit: Chromium moves a canvas that is read back to software rendering, and
+  // WebKit varies a few anti-aliased edges. So the baseline is taken after one
+  // zoom and reset, and a little noise is allowed.
+  const changed = () =>
+    canvas.evaluate((c: HTMLCanvasElement) => {
+      const store = window as unknown as { first?: Uint8ClampedArray };
+      const now = c
+        .getContext('2d')!
+        .getImageData(0, 0, c.width, c.height).data;
+      const first = (store.first ??= now);
+      return now.reduce((n, value, i) => n + (value === first[i] ? 0 : 1), 0);
+    });
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  const reset = page.getByRole('button', { name: 'Reset view' });
+  // Read twice to settle the rendering mode, then redraw through a reset.
+  await changed();
+  await changed();
+  await zoomIn.click();
+  await reset.click();
+  await expect(reset).toBeHidden();
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+  await canvas.evaluate(() => {
+    delete (window as unknown as { first?: Uint8ClampedArray }).first;
+  });
+  expect(await changed()).toBe(0);
+  await zoomIn.click();
+  await expect.poll(changed).toBeGreaterThan(1000);
+  await reset.click();
+  await expect.poll(changed).toBeLessThan(100);
 });
 
 test('the guess controls fit on the first screen', async ({ page }) => {

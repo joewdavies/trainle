@@ -68,7 +68,7 @@ test('the console stays clean', async ({ page }) => {
   });
   await openGame(page);
   await guess(page, WRONG[0]!);
-  // Chromium reports unused preloads a few seconds after load.
+  // Some warnings only appear a few seconds after load.
   await page.waitForTimeout(4000);
   expect(messages).toEqual([]);
 });
