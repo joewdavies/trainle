@@ -1,9 +1,7 @@
 import { render } from 'preact';
+import { App } from './App';
+import './styles.css';
 
-render(
-  <main>
-    <h1>TRAINLE</h1>
-    <p>Guess the country from its railways. Coming soon.</p>
-  </main>,
-  document.getElementById('root')!,
-);
+const root = document.getElementById('root')!;
+root.textContent = '';
+render(<App />, root);
