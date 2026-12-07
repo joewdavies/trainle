@@ -45,7 +45,7 @@ const made = new WeakMap<Page, number>();
 async function guess(page: Page, name: string) {
   const count = (made.get(page) ?? 0) + 1;
   made.set(page, count);
-  const input = page.getByRole('textbox', { name: 'Country' });
+  const input = page.getByRole('combobox', { name: 'Country' });
   await input.fill(name);
   await input.press('Escape');
   await page.getByRole('button', { name: 'Guess', exact: true }).click();
@@ -87,7 +87,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('suggestions and mid-game', async ({ page }) => {
       await open(page, theme);
-      await page.getByRole('textbox', { name: 'Country' }).fill('ger');
+      await page.getByRole('combobox', { name: 'Country' }).fill('ger');
       await settle(page);
       await shot(page, `${theme}-suggestions`);
       await guess(page, WRONG[0]!);
@@ -98,8 +98,8 @@ for (const theme of ['light', 'dark'] as const) {
     test('toasts', async ({ page }) => {
       await open(page, theme);
       await guess(page, WRONG[0]!);
-      await page.getByRole('textbox', { name: 'Country' }).fill(WRONG[0]!);
-      await page.getByRole('textbox', { name: 'Country' }).press('Escape');
+      await page.getByRole('combobox', { name: 'Country' }).fill(WRONG[0]!);
+      await page.getByRole('combobox', { name: 'Country' }).press('Escape');
       await page.getByRole('button', { name: 'Guess', exact: true }).click();
       await page.getByText('Already guessed').waitFor();
       await settle(page);

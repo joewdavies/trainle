@@ -79,15 +79,15 @@ Non-obvious choices, and why.
   hand-written CSS with Statle's React and Mantine.
 - **The kit is a public GitHub repository with tagged releases**, and is not
   published to any registry. Each game installs one pinned tag
-  (`github:joewdavies/minigame-kit#v0.1.2`), and the lockfile records its commit.
+  (`github:joewdavies/minigame-kit#v0.2.0`), and the lockfile records its commit.
   To move to a newer kit, change the tag and check the screenshots.
-- **Size budget raised from 100 KB to 300 KB** (about 280 KB): React, Mantine and
-  the statistics' world map. `PROPOSALS.md` suggests loading the map later.
+- **Size budget 220 KB** (about 202 KB): React and Mantine. The statistics' world
+  map loads when statistics are first opened.
 - **The picker offers the kit's 197 countries**, not the earlier list of about
   240 with territories. `src/lib/codes.ts` maps them to this game's data.
 - **The share text is Statle's**, replacing the square-per-guess line.
-- **Where the brief and Statle differed, Statle won:** there is no countdown to
-  the next puzzle and no statistics on the game-over screen, only "New puzzle at
+- **Where the brief and Statle differed, Statle won:** there are no statistics on
+  the game-over screen, only "New puzzle at
   local midnight" and the statistics button.
 - **Practice mode and the first-visit instructions are gone.** Saved games from
   the first release are carried over by `src/lib/migrate.ts`; its totals-only

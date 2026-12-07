@@ -43,7 +43,7 @@ export const shared = (page: Page) =>
   page.evaluate(() => (window as unknown as { shared?: string }).shared);
 
 export const input = (page: Page) =>
-  page.getByRole('textbox', { name: 'Country' });
+  page.getByRole('combobox', { name: 'Country' });
 
 export async function openGame(page: Page): Promise<void> {
   await page.goto('./');

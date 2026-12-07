@@ -2,12 +2,13 @@ import {
   createHistoryService,
   type GameConfig,
 } from '@joewdavies/minigame-kit';
-import { MAX_GUESSES } from './constants';
+import { LAUNCH_DATE, MAX_GUESSES } from './constants';
 
 export const game: GameConfig = {
   id: 'trainle',
   name: 'Trainle',
   maxGuesses: MAX_GUESSES,
+  firstPuzzle: LAUNCH_DATE,
   url: 'https://joewdavies.github.io/trainle',
   repoUrl: 'https://github.com/joewdavies/trainle',
   logo: {
