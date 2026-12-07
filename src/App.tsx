@@ -140,6 +140,7 @@ function Game({ day, answer, data, places }: Puzzle) {
         />
       }
       prompt={t("Guess today's country!")}
+      playing={!over}
     >
       {revealed ? (
         <>
@@ -151,6 +152,7 @@ function Game({ day, answer, data, places }: Puzzle) {
                 label: getCountryName(answer, language),
               }}
               gameStatus={gameStatus}
+              guessCount={guessCount}
               share={<ResultShare history={history} measure={measure} />}
             />
             <div className="rail-map-answer">

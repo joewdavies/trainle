@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const BUDGET = 300_000;
+const BUDGET = 220_000;
 const html = readFileSync('dist/index.html', 'utf8');
 const files = [
   ...html.matchAll(/(?:src|href)="\/trainle\/(assets\/[^"]+\.js)"/g),

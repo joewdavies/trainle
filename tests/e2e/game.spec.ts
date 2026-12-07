@@ -51,7 +51,7 @@ test('winning in three gives the shared share text', async ({ page }) => {
   await expect.poll(() => shared(page)).toBeTruthy();
   const lines = (await shared(page))!.split('\n');
   expect(lines).toHaveLength(7);
-  expect(lines[0]).toMatch(/^Trainle \([\d/]+\) 3\/6 \(100%\)$/);
+  expect(lines[0]).toMatch(/^Trainle #\d+ 3\/6 \(100%\)$/);
   expect(lines[1]).toBe('🔥 Current Win Streak: 1');
   expect(lines[6]).toBe('https://joewdavies.github.io/trainle');
   expect(lines.join('\n')).not.toContain(ANSWER);
@@ -60,7 +60,10 @@ test('winning in three gives the shared share text', async ({ page }) => {
 test('a win is announced, not shown in a toast', async ({ page }) => {
   await openGame(page);
   await guess(page, ANSWER);
-  await expect(page.getByTestId('announcer')).toHaveText('You won!');
+  await expect(page.getByTestId('announcer')).toContainText('You won!');
+  await expect(page.getByRole('timer')).toHaveText(
+    /^Next puzzle in \d\d:\d\d:\d\d$/,
+  );
   await expect(page.locator('.mantine-Notification-root')).toHaveCount(0);
 
   // Reopening a finished game does not say it again.
@@ -173,7 +176,7 @@ test('the language and theme choices are remembered', async ({ page }) => {
   await page.getByRole('button', { name: 'Change language' }).click();
   await page.getByRole('menuitem', { name: 'Français' }).click();
   await page.reload();
-  await expect(page.getByRole('textbox', { name: 'Pays' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Pays' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   expect(await scheme()).not.toBe(before);
 });
