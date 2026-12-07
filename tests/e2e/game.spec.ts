@@ -162,12 +162,15 @@ test('the language and theme choices are remembered', async ({ page }) => {
 test('the map zooms and resets', async ({ page }) => {
   await openGame(page);
   const canvas = page.locator('canvas');
-  const before = await canvas.screenshot();
-  const unchanged = async () => (await canvas.screenshot()).equals(before);
+  // The drawing itself: a screenshot would include the buttons over the map.
+  const pixels = () =>
+    canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  await expect.poll(async () => (await pixels()).length).toBeGreaterThan(5000);
+  const before = await pixels();
   await page.getByRole('button', { name: 'Zoom in' }).click();
-  await expect.poll(unchanged).toBe(false);
+  await expect.poll(async () => (await pixels()) === before).toBe(false);
   await page.getByRole('button', { name: 'Reset view' }).click();
-  await expect.poll(unchanged).toBe(true);
+  await expect.poll(async () => (await pixels()) === before).toBe(true);
 });
 
 test('the guess controls fit on the first screen', async ({ page }) => {
