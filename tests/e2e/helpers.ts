@@ -22,6 +22,10 @@ export const test = base.extend<{ page: Page }>({
     const errors: Error[] = [];
     page.on('pageerror', (error) => errors.push(error));
     await page.clock.setFixedTime(DAY);
+    // The site's list of games is not here; the kit then uses its own.
+    await page.route('**/games.json', (route) =>
+      route.fulfill({ json: { games: [] } }),
+    );
     // Record what would be shared or copied.
     await page.addInitScript(() => {
       const record = async (text: string) => {

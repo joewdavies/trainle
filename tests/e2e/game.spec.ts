@@ -42,7 +42,9 @@ test('winning in three gives the shared share text', async ({ page }) => {
   await guess(page, WRONG[1]!);
   await guess(page, ANSWER);
 
-  await expect(result(page).getByRole('heading')).toHaveText('You won!');
+  await expect(result(page).getByRole('heading').first()).toHaveText(
+    'You won!',
+  );
   await expect(result(page)).toContainText(`Country: ${ANSWER}`);
   await expect(page.getByText('Factsheet')).toBeVisible();
   await expect(input(page)).toHaveCount(0);
@@ -68,7 +70,9 @@ test('a win is announced, not shown in a toast', async ({ page }) => {
 
   // Reopening a finished game does not say it again.
   await page.reload();
-  await expect(result(page).getByRole('heading')).toHaveText('You won!');
+  await expect(result(page).getByRole('heading').first()).toHaveText(
+    'You won!',
+  );
   await expect(page.getByTestId('announcer')).toHaveText('');
 });
 
@@ -88,7 +92,9 @@ test('six wrong guesses lose', async ({ page }) => {
   await openGame(page);
   for (const name of WRONG.slice(0, 6)) await guess(page, name);
 
-  await expect(result(page).getByRole('heading')).toHaveText('Game over');
+  await expect(result(page).getByRole('heading').first()).toHaveText(
+    'Game over',
+  );
   await expect(result(page)).toContainText(`Country: ${ANSWER}`);
   await page.getByRole('button', { name: 'Share result' }).click();
   await expect.poll(() => shared(page)).toContain('6/6');
@@ -125,7 +131,9 @@ test('a finished game shows its result again, counted once', async ({
   await guess(page, ANSWER);
   await page.reload();
 
-  await expect(result(page).getByRole('heading')).toHaveText('You won!');
+  await expect(result(page).getByRole('heading').first()).toHaveText(
+    'You won!',
+  );
   await expect(input(page)).toHaveCount(0);
   const items = await page.evaluate(
     () => JSON.parse(localStorage.getItem('trainleHistory.v1')!).items.length,
@@ -245,4 +253,20 @@ test.describe('on the smallest common phone', () => {
     await guess(page, 'United Arab Emirates');
     expect(await overflow()).toBeLessThanOrEqual(0);
   });
+});
+
+test('the result points to the other games, with their state', async ({
+  page,
+}) => {
+  await page.addInitScript((day) => {
+    localStorage.setItem(`statle:daily:${day}:state`, '{"guessCount":2}');
+    localStorage.setItem(`statle:daily:${day}:finished`, 'won');
+  }, DAY_KEY);
+  await openGame(page);
+  const others = page.getByRole('region', { name: 'More daily games' });
+  await expect(others).toHaveCount(0);
+  await guess(page, ANSWER);
+  await expect(others.getByRole('link')).toHaveAccessibleName(
+    'Done ✓ 2/6: Statle',
+  );
 });

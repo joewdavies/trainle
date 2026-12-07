@@ -39,7 +39,7 @@ for (const [language, names] of Object.entries(NAMES)) {
     await result.waitFor();
     await expectWithoutScrolling(
       page,
-      result.getByRole('heading', { level: 2 }),
+      result.getByRole('heading', { level: 2 }).first(),
       result.getByRole('button').first(),
     );
   });
