@@ -42,7 +42,7 @@ test('winning in three gives the shared share text', async ({ page }) => {
   await guess(page, WRONG[1]!);
   await guess(page, ANSWER);
 
-  await expect(result(page).getByRole('status')).toHaveText('You won!');
+  await expect(result(page).getByRole('heading')).toHaveText('You won!');
   await expect(result(page)).toContainText(`Country: ${ANSWER}`);
   await expect(page.getByText('Factsheet')).toBeVisible();
   await expect(input(page)).toHaveCount(0);
@@ -57,11 +57,35 @@ test('winning in three gives the shared share text', async ({ page }) => {
   expect(lines.join('\n')).not.toContain(ANSWER);
 });
 
+test('a win is announced, not shown in a toast', async ({ page }) => {
+  await openGame(page);
+  await guess(page, ANSWER);
+  await expect(page.getByTestId('announcer')).toHaveText('You won!');
+  await expect(page.locator('.mantine-Notification-root')).toHaveCount(0);
+
+  // Reopening a finished game does not say it again.
+  await page.reload();
+  await expect(result(page).getByRole('heading')).toHaveText('You won!');
+  await expect(page.getByTestId('announcer')).toHaveText('');
+});
+
+test('the keyboard closes after a guess on touch screens only', async ({
+  page,
+  hasTouch,
+}) => {
+  await openGame(page);
+  await input(page).fill(WRONG[0]!);
+  await input(page).press('Enter');
+  await expect(rows(page)).toHaveCount(1);
+  if (hasTouch) await expect(input(page)).not.toBeFocused();
+  else await expect(input(page)).toBeFocused();
+});
+
 test('six wrong guesses lose', async ({ page }) => {
   await openGame(page);
   for (const name of WRONG.slice(0, 6)) await guess(page, name);
 
-  await expect(result(page).getByRole('status')).toHaveText('Game over');
+  await expect(result(page).getByRole('heading')).toHaveText('Game over');
   await expect(result(page)).toContainText(`Country: ${ANSWER}`);
   await page.getByRole('button', { name: 'Share result' }).click();
   await expect.poll(() => shared(page)).toContain('6/6');
@@ -98,7 +122,7 @@ test('a finished game shows its result again, counted once', async ({
   await guess(page, ANSWER);
   await page.reload();
 
-  await expect(result(page).getByRole('status')).toHaveText('You won!');
+  await expect(result(page).getByRole('heading')).toHaveText('You won!');
   await expect(input(page)).toHaveCount(0);
   const items = await page.evaluate(
     () => JSON.parse(localStorage.getItem('trainleHistory.v1')!).items.length,

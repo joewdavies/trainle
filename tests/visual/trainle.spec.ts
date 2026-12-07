@@ -103,7 +103,8 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Guess', exact: true }).click();
       await page.getByText('Already guessed').waitFor();
       await settle(page);
-      await shot(page, `${theme}-toast`);
+      // What the screen shows: the toast sits at its bottom.
+      await shot(page, `${theme}-toast`, { fullPage: false });
     });
 
     test('win and share', async ({ page }) => {
@@ -118,7 +119,6 @@ for (const theme of ['light', 'dark'] as const) {
       await guess(page, ANSWER);
       await page.getByRole('button', { name: 'Share result' }).waitFor();
       await settle(page);
-      await hideToasts(page);
       await shot(page, `${theme}-won`);
       await page.getByRole('button', { name: 'Share result' }).click();
       await settle(page);
