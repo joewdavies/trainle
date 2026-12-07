@@ -9,7 +9,12 @@ frame_island_gap_km: 120 # islands without rail this close are outlined too
 
 # Force in or out regardless of the length rule.
 include: []
-exclude: {} # ISO3: reason
+exclude: # ISO3: reason (long enough, but no recognisable network)
+  DOM: mostly sugar-cane lines
+  ECU: fragments of a largely closed line
+  LBR: three isolated mine lines
+  PHL: one line, largely out of service
+  VEN: scattered unconnected sections
 
 # Manual difficulty (1 easy, 2 medium, 3 hard).
 difficulty:
@@ -39,6 +44,7 @@ names:
   COD: { en: DR Congo, es: RD del Congo }
   COG: { en: Republic of the Congo, es: República del Congo }
   CZE: { en: Czechia, es: Chequia }
+  SXM: { en: Sint Maarten, es: Sint Maarten }
   TUR: { en: Turkey, es: Turquía }
 
 # Extra spellings accepted when guessing.
@@ -68,4 +74,15 @@ aliases:
   VAT: [Vatican, Holy See]
 
 # Explanations for Factbook differences above 40 % (shown in report.md).
-deviation_notes: {}
+deviation_notes:
+  CHL: OSM tags about 7,100 km as disused or abandoned; the Factbook figure (2014) counts much of it.
+  COG: The Factbook counts only the main line; OSM also has the Comilog branch towards Gabon.
+  CUB: OSM tags about 2,400 km as disused or abandoned.
+  GHA: OSM tags about 540 km as disused or abandoned, more than the whole difference.
+  IDN: The Factbook notes that only 4,816 km of its figure is operational.
+  KEN: Probably metre-gauge branches that are in the 2018 figure but no longer mapped as in use.
+  MNG: Mine and border lines opened after the Factbook figure (2017), which covers one operator.
+  MOZ: Probably closed or war-damaged branches still in the 2014 figure; OSM tags 430 km as inactive.
+  PAK: The Factbook figure matches track length; route length is about 7,800 km.
+  SDN: The Factbook figure includes 1,400 km of plantation light railway and lines now disused.
+  ZAF: The Factbook total is track length (its gauges sum to 19,800 km) and 8,900 km is tagged inactive.

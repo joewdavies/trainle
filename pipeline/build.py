@@ -120,6 +120,26 @@ def drop_stubs(groups: list[list[np.ndarray]], minimum: float) -> list[list[np.n
     ]
 
 
+def drop_specks(groups: list[list[np.ndarray]], minimum: float) -> list[list[np.ndarray]]:
+    """Remove connected pieces so short that they would show as a dot."""
+    parent: dict[tuple, tuple] = {}
+
+    def root(node: tuple) -> tuple:
+        while parent.setdefault(node, node) != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    lines = [line for group in groups for line in group]
+    for line in lines:
+        parent[root(tuple(line[0]))] = root(tuple(line[-1]))
+    size: dict[tuple, float] = {}
+    for line in lines:
+        key = root(tuple(line[0]))
+        size[key] = size.get(key, 0.0) + float(np.hypot(*np.diff(line, axis=0).T).sum())
+    return [[line for line in group if size[root(tuple(line[0]))] >= minimum] for group in groups]
+
+
 def simplify(lines: list[np.ndarray], tolerance: float) -> list[np.ndarray]:
     out = []
     for line in lines:
@@ -196,7 +216,7 @@ def factbook_lengths() -> dict[str, float]:
 
 
 def country_aliases(country: geodata.Country, config: dict) -> list[str]:
-    seen = {country.name_en.casefold()}
+    seen = {name.casefold() for name in display_names(country, config).values()}
     aliases = []
     for alias in [*config.get("aliases", {}).get(country.iso3, []), *country.alt_names, country.iso3]:
         if alias.casefold() not in seen:
@@ -316,10 +336,7 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     if km < config["min_km"] and not forced:
         return None
 
-    parts = list(
-        getattr(country.geometry, "geoms", [country.geometry])
-    )
-    parts = [projector.geometry(p) for p in parts]
+    parts = [projector.geometry(p) for p in getattr(country.geometry, "geoms", [country.geometry])]
     tagged = [(line, False) for line in normal] + [(line, True) for line in fast]
     kept, tagged = frame_parts(parts, tagged, config)
     # Islands without rail still belong on the map when they are close by.
@@ -344,7 +361,7 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     # Context layers.
     own_coast_zone = frame.buffer(15_000)
 
-    def world_features(source: geodata.__class__) -> list:
+    def world_features(source: Nearby) -> list:
         return [
             projector.geometry(source.geometries[i])
             for i in source.indices(centre_lon, centre_lat, radius_km)
@@ -383,7 +400,7 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     for _ in range(8):
         tolerance = extent / config["rail_detail"] * detail
         scale = int(round(3 * 111_000 / tolerance))
-        trimmed = drop_stubs(groups, tolerance * 2)
+        trimmed = drop_specks(drop_stubs(groups, tolerance * 2), tolerance * 12)
         rail, highspeed = (simplify(group, tolerance) for group in trimmed)
         coarse = context_tolerance * detail
         border = clip_lines([frame.boundary], window, coarse, coarse * 4)

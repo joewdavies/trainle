@@ -1,16 +1,114 @@
-# One short railway or geography fact per eligible country.
-ESP:
-  en: Spain has the longest high-speed network in Europe, radiating from Madrid.
-  es: España tiene la red de alta velocidad más larga de Europa, con centro en Madrid.
-GBR:
-  en: The Stockton and Darlington Railway opened in England in 1825, the start of the public steam railway.
-  es: El ferrocarril de Stockton a Darlington abrió en Inglaterra en 1825, el inicio del tren público de vapor.
-JPN:
-  en: The Tokaido Shinkansen opened in 1964 as the world's first purpose-built high-speed line.
-  es: El Shinkansen Tokaido abrió en 1964 como la primera línea de alta velocidad del mundo.
-AUS:
-  en: The Trans-Australian line includes a 478 km straight across the Nullarbor Plain.
-  es: La línea transaustraliana tiene una recta de 478 km a través de la llanura de Nullarbor.
-IND:
-  en: Indian Railways carries billions of passengers every year.
-  es: Los ferrocarriles de la India transportan miles de millones de pasajeros cada año.
+# One short railway fact per eligible country, shown after the round ends.
+# Keep each to one sentence, and prefer facts that do not go out of date.
+AGO: { en: "The Benguela Railway links the Atlantic port of Lobito with the copper belt of central Africa.", es: "El ferrocarril de Benguela une el puerto atlántico de Lobito con el cinturón del cobre de África central." }
+ALB: { en: "Albania's first railway, from Durrës to Peqin, opened only in 1947.", es: "El primer ferrocarril de Albania, de Durrës a Peqin, no se abrió hasta 1947." }
+ARE: { en: "Etihad Rail runs across the country from the Saudi border to the east coast.", es: "Etihad Rail cruza el país desde la frontera saudí hasta la costa este." }
+ARG: { en: "Argentina built the largest railway network in Latin America, fanning out from Buenos Aires.", es: "Argentina construyó la mayor red ferroviaria de Latinoamérica, en abanico desde Buenos Aires." }
+ARM: { en: "Armenia's trains run on the broad gauge inherited from the Russian Empire and the Soviet Union.", es: "Los trenes de Armenia usan el ancho de vía heredado del Imperio ruso y la Unión Soviética." }
+AUS: { en: "The Trans-Australian line includes a 478 km straight across the Nullarbor Plain.", es: "La línea transaustraliana tiene una recta de 478 km a través de la llanura de Nullarbor." }
+AUT: { en: "The Semmering line, finished in 1854, was one of the first great mountain railways and is a World Heritage Site.", es: "La línea de Semmering, terminada en 1854, fue uno de los primeros grandes ferrocarriles de montaña y es Patrimonio Mundial." }
+AZE: { en: "The Baku–Tbilisi–Kars line, opened in 2017, links the Caspian with Turkey.", es: "La línea Bakú–Tiflis–Kars, abierta en 2017, une el Caspio con Turquía." }
+BEL: { en: "The Brussels–Mechelen line of 1835 was the first steam passenger railway in continental Europe.", es: "La línea Bruselas–Malinas de 1835 fue el primer ferrocarril de vapor para viajeros de la Europa continental." }
+BEN: { en: "Benin's main line runs north from Cotonou to Parakou, short of the Niger border it was meant to cross.", es: "La línea principal de Benín va de Cotonú a Parakou, sin llegar a cruzar la frontera de Níger como se pretendía." }
+BFA: { en: "The line from Abidjan reaches Ouagadougou, giving landlocked Burkina Faso a route to the sea.", es: "La línea desde Abiyán llega a Uagadugú y da al interior de Burkina Faso una salida al mar." }
+BGD: { en: "Bangladesh uses both broad and metre gauge, with some dual-gauge track serving both.", es: "Bangladés usa vía ancha y métrica, con algunos tramos de ancho mixto para ambas." }
+BGR: { en: "Bulgaria's first railway, from Ruse to Varna, opened in 1866.", es: "El primer ferrocarril de Bulgaria, de Ruse a Varna, se abrió en 1866." }
+BIH: { en: "The line from Sarajevo to the Adriatic follows the dramatic Neretva valley.", es: "La línea de Sarajevo al Adriático sigue el espectacular valle del Neretva." }
+BLR: { en: "The main line from Berlin and Warsaw to Moscow crosses Belarus via Minsk.", es: "La línea principal de Berlín y Varsovia a Moscú cruza Bielorrusia por Minsk." }
+BOL: { en: "Bolivia has two separate rail networks, one in the Andes and one in the eastern lowlands.", es: "Bolivia tiene dos redes ferroviarias separadas: una en los Andes y otra en las tierras bajas del este." }
+BRA: { en: "Brazil's heavy-haul lines carry iron ore on some of the world's longest trains.", es: "Las líneas de carga pesada de Brasil transportan mineral de hierro en algunos de los trenes más largos del mundo." }
+BWA: { en: "Botswana's single main line was part of the route from the Cape to Bulawayo.", es: "La única línea principal de Botsuana formaba parte de la ruta de El Cabo a Bulawayo." }
+CAN: { en: "The Canadian Pacific, completed in 1885, joined the country from coast to coast.", es: "El Canadian Pacific, terminado en 1885, unió el país de costa a costa." }
+CHE: { en: "The Gotthard Base Tunnel, at 57 km, is the world's longest railway tunnel.", es: "El túnel de base de San Gotardo, de 57 km, es el túnel ferroviario más largo del mundo." }
+CHL: { en: "Chile's railways once ran along much of its length, with a different gauge in the north and the centre.", es: "Los ferrocarriles de Chile llegaron a recorrer gran parte del país, con anchos distintos en el norte y el centro." }
+CHN: { en: "China has more high-speed railway than the rest of the world combined.", es: "China tiene más alta velocidad ferroviaria que el resto del mundo junto." }
+CIV: { en: "The railway from Abidjan runs north into Burkina Faso.", es: "El ferrocarril de Abiyán sube hacia el norte hasta Burkina Faso." }
+CMR: { en: "Camrail's main line links the port of Douala with Yaoundé and Ngaoundéré.", es: "La línea principal de Camrail une el puerto de Duala con Yaundé y Ngaoundéré." }
+COD: { en: "The country's railways were largely built to fill gaps in river transport on the Congo system.", es: "Gran parte de los ferrocarriles del país se construyeron para salvar los tramos no navegables del río Congo." }
+COG: { en: "The Congo–Ocean Railway links Brazzaville with the port of Pointe-Noire.", es: "El ferrocarril Congo-Océano une Brazzaville con el puerto de Pointe-Noire." }
+COL: { en: "Colombia's mountains split its railways, which today mostly carry freight such as coal.", es: "Las montañas fragmentan los ferrocarriles de Colombia, que hoy llevan sobre todo mercancías como carbón." }
+CUB: { en: "Cuba opened its first railway in 1837, before Spain had one of its own.", es: "Cuba abrió su primer ferrocarril en 1837, antes de que España tuviera uno." }
+CZE: { en: "Czechia has one of the densest railway networks in the world.", es: "Chequia tiene una de las redes ferroviarias más densas del mundo." }
+DEU: { en: "Germany's first steam railway ran from Nuremberg to Fürth in 1835.", es: "El primer ferrocarril de vapor de Alemania circuló de Núremberg a Fürth en 1835." }
+DNK: { en: "The Great Belt fixed link replaced train ferries between Funen and Zealand in 1997.", es: "El enlace fijo del Gran Belt sustituyó en 1997 a los transbordadores de trenes entre Fionia y Selandia." }
+DZA: { en: "Algeria's main line runs parallel to the Mediterranean, with branches reaching south towards the Sahara.", es: "La línea principal de Argelia corre paralela al Mediterráneo, con ramales hacia el sur y el Sáhara." }
+EGY: { en: "Egypt opened the first railway in Africa and the Middle East in the 1850s.", es: "Egipto abrió el primer ferrocarril de África y Oriente Próximo en la década de 1850." }
+ESP: { en: "Spain has the longest high-speed network in Europe, radiating from Madrid.", es: "España tiene la red de alta velocidad más larga de Europa, con centro en Madrid." }
+EST: { en: "Estonia's railways use the broad gauge of the former Russian Empire.", es: "Los ferrocarriles de Estonia usan el ancho del antiguo Imperio ruso." }
+ETH: { en: "An electric standard-gauge line from Addis Ababa to Djibouti replaced the old French-built metre-gauge route.", es: "Una línea eléctrica de ancho internacional de Adís Abeba a Yibuti sustituyó a la antigua vía métrica francesa." }
+FIN: { en: "Finland's trains run on a broad gauge, a legacy of its time within the Russian Empire.", es: "Los trenes de Finlandia usan vía ancha, herencia de su etapa en el Imperio ruso." }
+FRA: { en: "France opened Europe's first dedicated high-speed line, from Paris to Lyon, in 1981.", es: "Francia abrió en 1981 la primera línea europea específica de alta velocidad, de París a Lyon." }
+GAB: { en: "The Trans-Gabon Railway runs from near Libreville to Franceville through rainforest.", es: "El ferrocarril Transgabonés va desde las cercanías de Libreville hasta Franceville a través de la selva." }
+GBR: { en: "The Stockton and Darlington Railway opened in 1825, the start of the public steam railway.", es: "El ferrocarril de Stockton a Darlington abrió en 1825, el inicio del tren público de vapor." }
+GEO: { en: "Georgia's main line crosses the country from the Black Sea to Tbilisi and on to Azerbaijan.", es: "La línea principal de Georgia cruza el país desde el mar Negro hasta Tiflis y sigue a Azerbaiyán." }
+GHA: { en: "Ghana's railways were built to carry cocoa, timber and minerals to the coast.", es: "Los ferrocarriles de Ghana se construyeron para llevar cacao, madera y minerales a la costa." }
+GIN: { en: "Mining lines carrying bauxite are among Guinea's busiest railways.", es: "Las líneas mineras de bauxita están entre los ferrocarriles más activos de Guinea." }
+GRC: { en: "The Peloponnese was long served by its own metre-gauge network.", es: "El Peloponeso tuvo durante mucho tiempo su propia red de vía métrica." }
+HRV: { en: "Croatia's lines to the coast climb through the karst mountains to Rijeka and Split.", es: "Las líneas croatas hacia la costa atraviesan las montañas kársticas hasta Rijeka y Split." }
+HUN: { en: "Budapest's Metro Line 1 of 1896 was the first underground railway in continental Europe.", es: "La línea 1 del metro de Budapest, de 1896, fue el primer ferrocarril subterráneo de la Europa continental." }
+IDN: { en: "Indonesia opened Southeast Asia's first high-speed line, from Jakarta to Bandung, in 2023.", es: "Indonesia abrió en 2023 la primera línea de alta velocidad del sudeste asiático, de Yakarta a Bandung." }
+IND: { en: "Indian Railways carries billions of passengers every year.", es: "Los ferrocarriles de la India transportan miles de millones de pasajeros cada año." }
+IRL: { en: "Ireland's trains use an unusual gauge of 1,600 mm.", es: "Los trenes de Irlanda usan un ancho poco común de 1600 mm." }
+IRN: { en: "The Trans-Iranian Railway, linking the Caspian to the Persian Gulf, is a World Heritage Site.", es: "El ferrocarril Transiraní, del Caspio al golfo Pérsico, es Patrimonio Mundial." }
+IRQ: { en: "Iraq's main line follows the Tigris and Euphrates lands from Basra through Baghdad to Mosul.", es: "La línea principal de Irak recorre Mesopotamia desde Basora hasta Mosul pasando por Bagdad." }
+ISR: { en: "The line from Jaffa to Jerusalem opened in 1892.", es: "La línea de Jaffa a Jerusalén se inauguró en 1892." }
+ITA: { en: "Italy's Direttissima from Florence to Rome was Europe's first high-speed line to start opening, in 1977.", es: "La Direttissima Florencia–Roma fue la primera línea europea de alta velocidad en empezar a abrirse, en 1977." }
+JOR: { en: "Jordan's main line is part of the old Hejaz Railway built towards Medina.", es: "La línea principal de Jordania forma parte del antiguo ferrocarril del Hiyaz, construido hacia Medina." }
+JPN: { en: "The Tokaido Shinkansen opened in 1964 as the world's first purpose-built high-speed line.", es: "El Shinkansen Tokaido abrió en 1964 como la primera línea de alta velocidad del mundo." }
+KAZ: { en: "Kazakhstan is a major land bridge for container trains between China and Europe.", es: "Kazajistán es un gran puente terrestre para los trenes de contenedores entre China y Europa." }
+KEN: { en: "The Uganda Railway from Mombasa gave rise to the city of Nairobi.", es: "El ferrocarril de Uganda, desde Mombasa, dio origen a la ciudad de Nairobi." }
+KGZ: { en: "Kyrgyzstan's northern and southern railways are not directly connected inside the country.", es: "Los ferrocarriles del norte y del sur de Kirguistán no están conectados directamente dentro del país." }
+KHM: { en: "Two lines leave Phnom Penh: one towards Thailand and one to the coast at Sihanoukville.", es: "De Nom Pen salen dos líneas: una hacia Tailandia y otra a la costa, en Sihanoukville." }
+KOR: { en: "The KTX high-speed service between Seoul and Busan began in 2004.", es: "El servicio de alta velocidad KTX entre Seúl y Busan empezó en 2004." }
+LAO: { en: "The Laos–China Railway from Vientiane to the border opened in 2021, with many tunnels and bridges.", es: "El ferrocarril Laos–China, de Vientián a la frontera, abrió en 2021 con numerosos túneles y puentes." }
+LKA: { en: "The hill-country line to Badulla is famous for its views over tea plantations.", es: "La línea de las tierras altas hasta Badulla es famosa por sus vistas de las plantaciones de té." }
+LTU: { en: "Rail Baltica is bringing standard-gauge track to Lithuania's broad-gauge country.", es: "Rail Baltica está llevando la vía de ancho internacional a una Lituania de vía ancha." }
+LVA: { en: "Riga is the hub of Latvia's broad-gauge network.", es: "Riga es el nudo de la red de vía ancha de Letonia." }
+MAR: { en: "Al Boraq, opened in 2018 from Tangier towards Casablanca, was Africa's first high-speed line.", es: "Al Boraq, abierto en 2018 de Tánger hacia Casablanca, fue la primera línea de alta velocidad de África." }
+MDA: { en: "Moldova's network uses broad gauge and threads across the borders of its neighbours.", es: "La red de Moldavia usa vía ancha y se entrelaza con las fronteras de sus vecinos." }
+MDG: { en: "Madagascar's metre-gauge lines are not connected to any other country.", es: "Las líneas métricas de Madagascar no están conectadas con ningún otro país." }
+MEX: { en: "The Chepe line through the Copper Canyon is one of Mexico's best-known train journeys.", es: "El Chepe, por las Barrancas del Cobre, es uno de los viajes en tren más conocidos de México." }
+MKD: { en: "The line through Skopje follows the Vardar valley, a key route between central Europe and Greece.", es: "La línea de Skopie sigue el valle del Vardar, ruta clave entre Europa central y Grecia." }
+MLI: { en: "Mali's railway is the eastern part of the old Dakar–Niger line.", es: "El ferrocarril de Malí es el tramo oriental de la antigua línea Dakar–Níger." }
+MMR: { en: "Myanmar's metre-gauge network includes the Gokteik Viaduct, a famous steel trestle from 1900.", es: "La red métrica de Birmania incluye el viaducto de Gokteik, una célebre obra de acero de 1900." }
+MNG: { en: "The Trans-Mongolian Railway links the Trans-Siberian with Beijing.", es: "El ferrocarril Transmongoliano une el Transiberiano con Pekín." }
+MOZ: { en: "Mozambique's lines run inland from its ports, serving neighbouring countries more than each other.", es: "Las líneas de Mozambique parten de sus puertos hacia el interior y sirven más a los países vecinos que entre sí." }
+MRT: { en: "Mauritania's iron-ore trains are among the longest and heaviest in the world.", es: "Los trenes de mineral de hierro de Mauritania están entre los más largos y pesados del mundo." }
+MWI: { en: "Malawi's railway connects it to the Mozambican ports on the Indian Ocean.", es: "El ferrocarril de Malaui lo conecta con los puertos mozambiqueños del Índico." }
+MYS: { en: "Malaysia's west-coast line runs the length of the peninsula from Thailand to Singapore.", es: "La línea de la costa oeste de Malasia recorre la península desde Tailandia hasta Singapur." }
+NAM: { en: "Namibia's railways cross long stretches of desert to the ports of Walvis Bay and Lüderitz.", es: "Los ferrocarriles de Namibia cruzan largas zonas desérticas hasta los puertos de Walvis Bay y Lüderitz." }
+NGA: { en: "Nigeria's old narrow-gauge lines run north from Lagos and Port Harcourt, now joined by new standard-gauge routes.", es: "Las antiguas líneas estrechas de Nigeria suben desde Lagos y Port Harcourt, junto a nuevas líneas de ancho internacional." }
+NLD: { en: "The first Dutch railway linked Amsterdam and Haarlem in 1839.", es: "El primer ferrocarril neerlandés unió Ámsterdam y Haarlem en 1839." }
+NOR: { en: "The Bergen Line crosses the Hardangervidda plateau, reaching over 1,200 m above sea level.", es: "La línea de Bergen cruza la meseta de Hardangervidda y supera los 1200 m de altitud." }
+NZL: { en: "The Raurimu Spiral lifts the North Island main line up to the central volcanic plateau.", es: "La espiral de Raurimu sube la línea principal de la Isla Norte hasta la meseta volcánica central." }
+PAK: { en: "Pakistan's main line from Karachi to Peshawar follows the Indus basin.", es: "La línea principal de Pakistán, de Karachi a Peshawar, sigue la cuenca del Indo." }
+PER: { en: "Peru's Central Railway climbs to more than 4,700 m in the Andes.", es: "El Ferrocarril Central del Perú supera los 4700 m en los Andes." }
+POL: { en: "Poland has one of the largest railway networks in the European Union.", es: "Polonia tiene una de las redes ferroviarias más extensas de la Unión Europea." }
+PRK: { en: "Much of North Korea's network is electrified, with lines winding through mountains.", es: "Gran parte de la red de Corea del Norte está electrificada y serpentea entre montañas." }
+PRT: { en: "Portugal shares the Iberian broad gauge with Spain.", es: "Portugal comparte con España el ancho ibérico." }
+ROU: { en: "The Anghel Saligny Bridge over the Danube was one of Europe's longest bridges when it opened in 1895.", es: "El puente Anghel Saligny sobre el Danubio era uno de los más largos de Europa al abrirse en 1895." }
+RUS: { en: "The Trans-Siberian Railway runs about 9,300 km from Moscow to Vladivostok.", es: "El Transiberiano recorre unos 9300 km de Moscú a Vladivostok." }
+SAU: { en: "The Haramain high-speed line links Mecca and Medina.", es: "La línea de alta velocidad del Haramain une La Meca y Medina." }
+SDN: { en: "Sudan's network was begun by military railways built up the Nile valley in the 1890s.", es: "La red de Sudán nació con los ferrocarriles militares tendidos por el valle del Nilo en la década de 1890." }
+SEN: { en: "Senegal's main line was the western end of the Dakar–Niger railway.", es: "La línea principal de Senegal era el extremo occidental del ferrocarril Dakar–Níger." }
+SRB: { en: "The line from Belgrade to Bar in Montenegro is a feat of tunnels and viaducts.", es: "La línea de Belgrado a Bar, en Montenegro, es una proeza de túneles y viaductos." }
+SVK: { en: "The Tatra mountains have their own narrow-gauge electric railway.", es: "Los montes Tatras tienen su propio tren eléctrico de vía estrecha." }
+SVN: { en: "The Austrian Southern Railway from Vienna to Trieste crossed Slovenia.", es: "El ferrocarril del Sur austriaco, de Viena a Trieste, atravesaba Eslovenia." }
+SWE: { en: "The Iron Ore Line carries ore from Kiruna to Narvik in Norway and to the Baltic.", es: "La línea del mineral de hierro lleva mena de Kiruna a Narvik, en Noruega, y al Báltico." }
+SYR: { en: "Syria's network links Damascus, Aleppo and the coast, and reaches east to the Euphrates and beyond.", es: "La red de Siria une Damasco, Alepo y la costa, y se extiende al este hasta más allá del Éufrates." }
+THA: { en: "Thailand's metre-gauge lines all radiate from Bangkok.", es: "Las líneas métricas de Tailandia parten todas de Bangkok." }
+TJK: { en: "Tajikistan's mountains leave its railways split into separate sections.", es: "Las montañas de Tayikistán dejan sus ferrocarriles divididos en tramos separados." }
+TKM: { en: "The Trans-Caspian Railway crosses Turkmenistan from the Caspian Sea towards Uzbekistan.", es: "El ferrocarril Transcaspiano cruza Turkmenistán desde el Caspio hacia Uzbekistán." }
+TUN: { en: "Tunisia has both standard-gauge and metre-gauge lines.", es: "Túnez tiene líneas de ancho internacional y de vía métrica." }
+TUR: { en: "The Marmaray tunnel under the Bosphorus joined the European and Asian networks in 2013.", es: "El túnel Marmaray, bajo el Bósforo, unió en 2013 las redes europea y asiática." }
+TWN: { en: "Taiwan's high-speed line runs down the west coast from Taipei to Kaohsiung.", es: "La línea de alta velocidad de Taiwán baja por la costa oeste de Taipéi a Kaohsiung." }
+TZA: { en: "The TAZARA railway, built with Chinese help, links Dar es Salaam with Zambia.", es: "El ferrocarril TAZARA, construido con ayuda china, une Dar es Salaam con Zambia." }
+UGA: { en: "Uganda's railway connects Kampala through Kenya to the port of Mombasa.", es: "El ferrocarril de Uganda conecta Kampala con el puerto de Mombasa a través de Kenia." }
+UKR: { en: "Ukraine has one of Europe's largest broad-gauge networks.", es: "Ucrania tiene una de las mayores redes de vía ancha de Europa." }
+URY: { en: "Uruguay's lines fan out from Montevideo.", es: "Las líneas de Uruguay se abren en abanico desde Montevideo." }
+USA: { en: "The first transcontinental railroad was completed at Promontory Summit, Utah, in 1869.", es: "El primer ferrocarril transcontinental se completó en Promontory Summit, Utah, en 1869." }
+UZB: { en: "The Afrosiyob high-speed train links Tashkent with Samarkand and Bukhara.", es: "El tren de alta velocidad Afrosiyob une Taskent con Samarcanda y Bujará." }
+VNM: { en: "The North–South Railway runs about 1,700 km from Hanoi to Ho Chi Minh City.", es: "El ferrocarril Norte-Sur recorre unos 1700 km de Hanói a Ciudad Ho Chi Minh." }
+ZAF: { en: "South Africa's main network uses the 1,067 mm Cape gauge, named after the Cape Colony.", es: "La red principal de Sudáfrica usa el ancho del Cabo, de 1067 mm, llamado así por la Colonia del Cabo." }
+ZMB: { en: "The Victoria Falls Bridge carries the railway between Zambia and Zimbabwe.", es: "El puente de las cataratas Victoria lleva el ferrocarril entre Zambia y Zimbabue." }
+ZWE: { en: "Bulawayo is the hub of Zimbabwe's railways.", es: "Bulawayo es el nudo de los ferrocarriles de Zimbabue." }
