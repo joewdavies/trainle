@@ -77,9 +77,10 @@ Non-obvious choices, and why.
 - **Statle is the reference**, and everything shared comes from
   `@joewdavies/minigame-kit`: see its `DESIGN.md`. This replaced Preact and
   hand-written CSS with Statle's React and Mantine.
-- **The kit is its own repository**, installed from a GitHub tag as a source
-  tarball. npm would need publishing rights for every release, GitHub Packages
-  needs a token even to read, and a git subtree would let each game drift.
+- **The kit is a public GitHub repository with tagged releases**, and is not
+  published to any registry. Each game installs one pinned tag
+  (`github:joewdavies/minigame-kit#v0.1.1`), and the lockfile records its commit.
+  To move to a newer kit, change the tag and check the screenshots.
 - **Size budget raised from 100 KB to 300 KB** (about 280 KB): React, Mantine and
   the statistics' world map. `PROPOSALS.md` suggests loading the map later.
 - **The picker offers the kit's 197 countries**, not the earlier list of about
