@@ -17,6 +17,8 @@ export type IndexEntry = {
 
 export type City = {
   name: string;
+  /** Spanish name, when it differs. */
+  es?: string;
   lon: number;
   lat: number;
   capital: boolean;

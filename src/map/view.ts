@@ -1,7 +1,7 @@
 export type View = { k: number; x: number; y: number };
 
 export const HOME: View = { k: 1, x: 0, y: 0 };
-const MIN_ZOOM = 0.35;
+const MIN_ZOOM = 0.15;
 const MAX_ZOOM = 14;
 
 /** Zoom by a factor while keeping the screen point (px, py) still. */

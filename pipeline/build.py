@@ -269,6 +269,8 @@ class World:
         self.coast = Nearby(geodata.load_coastline())
         self.lakes = Nearby(geodata.load_lakes())
         self.rivers = Nearby(geodata.load_rivers())
+        self.small_lakes = Nearby(geodata.load_lakes(99))
+        self.small_rivers = Nearby(geodata.load_rivers(99))
         parts, owners = [], []
         for iso3, country in self.countries.items():
             for part in getattr(country.geometry, "geoms", [country.geometry]):
@@ -276,6 +278,14 @@ class World:
                 owners.append(iso3)
         self.outlines = Nearby(parts)
         self.outline_owner = owners
+        self.part_tree = STRtree(parts)
+
+    def abroad(self, iso3: str, point) -> bool:
+        """Whether a point is inside, or nearest to, another country."""
+        found = self.part_tree.query(point, predicate="intersects")
+        if not len(found):
+            found = self.part_tree.query_nearest(point)
+        return iso3 not in {self.outline_owner[i] for i in found}
 
 
 def frame_parts(parts: list, ways: list, config: dict):
@@ -308,27 +318,34 @@ def frame_parts(parts: list, ways: list, config: dict):
 
 def pick_cities(world: World, iso3: str, projector: Projector, frame) -> list[dict]:
     inside = []
+    wrong = world.config.get("drop_cities", {}).get(iso3, [])
     for place in world.places:
-        if place.iso3 != iso3:
+        if place.iso3 != iso3 or place.name in wrong:
             continue
         x, y = projector.forward(np.array([[place.lon, place.lat]]))[0]
-        if frame.distance(shapely.Point(x, y)) < 30_000:
-            inside.append(place)
+        if frame.distance(shapely.Point(x, y)) >= 30_000:
+            continue
+        # A few places are coded to the wrong side of a border.
+        if world.abroad(iso3, shapely.Point(place.lon, place.lat)):
+            print(f"    skipped {place.name}: lies outside {iso3}")
+            continue
+        inside.append(place)
     inside.sort(key=lambda p: -p.population)
     wanted = world.config.get("capitals", {}).get(iso3)
     capital = next((p for p in inside if p.name == wanted), None) if wanted else None
     capital = capital or next((p for p in inside if p.capital), None)
     others = [p for p in inside if p is not capital][: world.config["cities_per_country"]]
     chosen = ([capital] if capital else []) + others
-    return [
-        {
-            "name": p.name,
-            "lon": round(p.lon, 3),
-            "lat": round(p.lat, 3),
-            "capital": p is capital,
-        }
-        for p in chosen
-    ]
+    renamed = world.config.get("city_names", {})
+    result = []
+    for p in chosen:
+        names = renamed.get(p.name, {"en": p.name_en, "es": p.name_es})
+        city = {"name": names["en"], "lon": round(p.lon, 3), "lat": round(p.lat, 3)}
+        if names["es"] != names["en"]:
+            city["es"] = names["es"]
+        city["capital"] = p is capital
+        result.append(city)
+    return result
 
 
 def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | None:
@@ -362,11 +379,16 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     width, height = high - low
     extent = max(width, height)
     margin = extent * 0.6
-    window = box(low[0] - margin, low[1] - margin, high[0] + margin, high[1] + margin)
+    # The view zooms out to show the whole border, so context reaches past it.
+    outline = np.array(frame.bounds)
+    reach_low = np.minimum(low, outline[:2])
+    reach_high = np.maximum(high, outline[2:])
+    window = box(*(reach_low - margin), *(reach_high + margin))
 
     centre_xy = (low + high) / 2
     centre_lon, centre_lat = projector.inverse(centre_xy[None, :])[0]
-    radius_km = math.hypot(width / 2 + margin, height / 2 + margin) / 1000
+    corners_xy = np.array(window.exterior.coords)
+    radius_km = float(np.hypot(*(corners_xy - centre_xy).T).max()) / 1000
 
     # Context layers.
     own_coast_zone = frame.buffer(15_000)
@@ -381,6 +403,13 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     lakes = world_features(world.lakes)
     has_coast = any(own_coast_zone.intersects(line) for line in coast)
     rivers = [] if has_coast else world_features(world.rivers)
+    if not has_coast:
+        # A landlocked country with next to no water gets the smaller features.
+        view = box(*low, *high)
+        shown_water = sum(g.intersection(view).length for g in [*rivers, *(l.boundary for l in lakes)])
+        if shown_water < extent * 0.3:
+            lakes = world_features(world.small_lakes)
+            rivers = world_features(world.small_rivers)
     outlines = [
         projector.geometry(world.outlines.geometries[i])
         for i in world.outlines.indices(centre_lon, centre_lat, radius_km)

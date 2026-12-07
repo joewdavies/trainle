@@ -9,6 +9,8 @@ import { en } from './i18n/en';
 import { es } from './i18n/es';
 import { decodeLines } from './lib/data';
 import type { CountryData } from './lib/types';
+import { MAP_LAYERS } from './lib/game';
+import { homeView, measure, visibleLength } from './map/frame';
 import { fitProjection } from './map/projection';
 
 const guessable = new Set(all.map((c) => c.iso3));
@@ -59,6 +61,51 @@ describe('published data', () => {
     ).toBeLessThan(1.6);
   });
 });
+
+/** Remote islands, where the last clue says there is nobody nearby. */
+const ISOLATED = ['NZL'];
+
+test.each(index.countries)(
+  'every wrong guess shows something new for $iso3',
+  ({ iso3 }) => {
+    const data = JSON.parse(
+      readFileSync(`public/data/countries/${iso3}.json`, 'utf8'),
+    ) as CountryData;
+    const size = 360;
+    const projection = fitProjection(data, size, size);
+    const extents = measure(data, projection);
+    const seen = (lines: [number, number][][], step: number) =>
+      visibleLength(
+        lines,
+        homeView(extents, MAP_LAYERS.slice(0, step), size, size),
+        size,
+        size,
+      );
+    const screen = (layer: 'water' | 'border') =>
+      decodeLines(data.layers[layer], data.scale).map((line) =>
+        line.map((p) => projection(p)!),
+      );
+    const onScreen = (capital: boolean, step: number) => {
+      const view = homeView(extents, MAP_LAYERS.slice(0, step), size, size);
+      return data.cities.filter((c) => {
+        const [x, y] = projection([c.lon, c.lat])!;
+        const px = x * view.k + view.x;
+        const py = y * view.k + view.y;
+        return (
+          c.capital === capital && px > 0 && px < size && py > 0 && py < size
+        );
+      }).length;
+    };
+
+    expect(seen(screen('water'), 2), 'water').toBeGreaterThan(20);
+    expect(onScreen(false, 3), 'cities').toBeGreaterThan(0);
+    expect(onScreen(true, 4), 'capital').toBe(1);
+    expect(seen(screen('border'), 5), 'border').toBeGreaterThan(100);
+    if (!ISOLATED.includes(iso3)) {
+      expect(seen(extents.neighbours, 6), 'neighbours').toBeGreaterThan(25);
+    }
+  },
+);
 
 test('both languages have the same strings', () => {
   const keys = (value: object, prefix = ''): string[] =>

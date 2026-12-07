@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useText } from '../i18n';
 import type { CountryData } from '../lib/types';
 
@@ -12,6 +12,12 @@ type Props = {
 export function Results({ data, won, share, onAnother }: Props) {
   const { t, language } = useText();
   const [message, setMessage] = useState<'' | 'copied' | 'manual'>('');
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // The input is gone: move keyboard and screen readers to the result, without
+  // scrolling the map out of view.
+  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+
   const km = (value: number) =>
     value ? `${value.toLocaleString(language)} km` : t.none;
 
@@ -35,7 +41,12 @@ export function Results({ data, won, share, onAnother }: Props) {
 
   return (
     <section class="results" aria-labelledby="result-title">
-      <h2 id="result-title" class={won ? 'won' : 'lost'}>
+      <h2
+        id="result-title"
+        ref={heading}
+        tabIndex={-1}
+        class={won ? 'won' : 'lost'}
+      >
         {won ? `🎉 ${t.won}` : t.lost}
       </h2>
       <p>

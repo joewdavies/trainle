@@ -50,6 +50,7 @@ export const es: Strings = {
     border: 'la frontera',
     neighbours: 'países vecinos',
   },
+  noNeighbours: 'No hay otro país cerca',
   zoomIn: 'Acercar',
   zoomOut: 'Alejar',
   resetView: 'Restablecer vista',

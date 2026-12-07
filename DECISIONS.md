@@ -37,11 +37,20 @@ Non-obvious choices, and why.
   boundaries are Natural Earth's default (de facto) view. Northern Cyprus and
   Somaliland are merged into Cyprus and Somalia.
 - **Lakes and rivers.** Landlocked countries also get major rivers in the water
-  layer, or their second clue would often be empty.
+  layer, and smaller ones where there is next to no water, or their second clue
+  would be empty.
 - **Neighbours** are every other country outline near the frame, so islands such
-  as Japan still get something. Remote ones (New Zealand) may get little.
+  as Japan still get something. New Zealand has none, and the map says so.
 - **Difficulty** score: 0.5 population + 0.3 route length + 0.2 high-speed length
-  (logs, scaled 0–1), split 30/40/30, with a few manual overrides.
+  (logs, scaled 0–1), split 30/40/30, then overridden by hand for 41 countries:
+  population alone rated DR Congo "easy". The overrides are a judgement about
+  how recognisable each network is and are worth a review.
+- **Capitals** are the official one, except where the seat of government is the
+  usual answer (Netherlands, South Africa, Tanzania, Sri Lanka). Israel's is
+  Natural Earth's (Jerusalem), which many states and the EU do not recognise;
+  change it under `capitals` in `config.yaml` if you prefer.
+- **City names** are Natural Earth's English and Spanish, with a short list of
+  corrections in `config.yaml`. They were not all checked.
 - **Coordinates** are delta-encoded integers, about a third of a simplification
   step apart.
 - **Facts** were written by hand, kept to one sentence and chosen not to date.
@@ -62,7 +71,13 @@ Non-obvious choices, and why.
 - **Launch date** is 2026-12-07. Change `LAUNCH_DATE` in `src/constants.ts`
   before the first public share if the game launches later, and never after.
 - **Practice** games are not saved, and never pick today's country.
-- **Country names** are English and Spanish; city names are Natural Earth's.
+- **Country names** are English and Spanish.
+- **The view zooms out** when the capital, border or neighbours would fall
+  outside the frame. It starts fitted to the railways, so size still gives
+  nothing away, and a unit test checks that every wrong guess shows something
+  new for every country.
+- **On touch screens the input loses focus after a guess**, closing the keyboard
+  so the new layer is visible.
 
 ## Technology
 

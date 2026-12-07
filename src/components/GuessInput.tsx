@@ -46,6 +46,8 @@ export function GuessInput({ countries, guessed, onGuess }: Props) {
     setValue('');
     setProblem('');
     setOpen(false);
+    // On a phone, close the keyboard so the new map layer can be seen.
+    if (window.matchMedia('(pointer: coarse)').matches) input.current?.blur();
     onGuess(country.iso3);
   };
 

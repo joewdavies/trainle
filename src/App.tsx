@@ -70,11 +70,11 @@ export function App() {
         setWorld({ index, countries });
         const saved = loadRound(today);
         // A started game keeps its country even if the data changes.
-        setDaily(
-          saved && index.some((c) => c.iso3 === saved.iso3)
-            ? saved
-            : newRound(countryForPuzzle(index, puzzle)),
-        );
+        const usable =
+          saved &&
+          index.some((c) => c.iso3 === saved.iso3) &&
+          saved.guesses.every((g) => countries.has(g));
+        setDaily(usable ? saved : newRound(countryForPuzzle(index, puzzle)));
       })
       .catch(() => setFailed(true));
   }, [attempt]);

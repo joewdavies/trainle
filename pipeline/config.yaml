@@ -16,26 +16,74 @@ exclude: # ISO3: reason (long enough, but no recognisable network)
   PHL: one line, largely out of service
   VEN: scattered unconnected sections
 
-# Manual difficulty (1 easy, 2 medium, 3 hard).
+# Manual difficulty (1 easy, 2 medium, 3 hard), where the score misjudges how
+# recognisable a network is: a famous shape or tell is easy, a large country with
+# an unfamiliar network is not.
 difficulty:
+  ARG: 1
   AUS: 1
+  BGD: 2
+  BRA: 1
+  CAN: 1
   CHE: 1
+  CHL: 1
+  CHN: 1
+  COD: 3
+  CUB: 1
+  DEU: 1
+  DZA: 2
+  EGY: 1
   ESP: 1
   FRA: 1
   GBR: 1
+  IDN: 1
   IND: 1
+  IRN: 2
   ITA: 1
   JPN: 1
+  KAZ: 2
+  KOR: 1
+  MAR: 2
+  MEX: 1
+  NGA: 2
+  NOR: 1
+  NZL: 1
+  PAK: 2
+  POL: 1
+  PRT: 1
   RUS: 1
+  SAU: 2
+  SWE: 1
+  THA: 1
+  TUR: 1
+  UKR: 1
   USA: 1
+  UZB: 2
+  VNM: 1
+  ZAF: 1
 
+# Where Natural Earth marks several capitals, or a different one: the official
+# capital, except where the seat of government is the usual answer.
 capitals:
-  BOL: La Paz
-  CIV: Abidjan
+  BEN: Porto-Novo
+  BOL: Sucre
+  CIV: Yamoussoukro
   LKA: Colombo
+  MMR: Naypyidaw
   NLD: Amsterdam
   TZA: Dodoma
   ZAF: Pretoria
+
+# Places Natural Earth files under the wrong country.
+drop_cities:
+  MRT: [Saint-Louis] # in Senegal
+
+# Natural Earth names that are wrong, out of date or oddly spaced.
+city_names:
+  El Mansura: { en: Mansoura, es: Mansura }
+  Santa Ana: { en: Santa Ana del Yacuma, es: Santa Ana del Yacuma }
+  Nur-Sultan: { en: Astana, es: Astaná }
+  "Washington,  D.C.": { en: "Washington, D.C.", es: "Washington D. C." }
 
 # Display names where Natural Earth's are long or dated.
 names:

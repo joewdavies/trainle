@@ -48,6 +48,7 @@ export const en = {
     border: 'the border',
     neighbours: 'neighbouring countries',
   },
+  noNeighbours: 'No other country nearby',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   resetView: 'Reset view',

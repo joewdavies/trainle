@@ -242,6 +242,20 @@ a {
   font-size: 1.1rem;
 }
 
+.map-note {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--dim);
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+
 .map-legend {
   position: absolute;
   bottom: 4px;
@@ -406,6 +420,10 @@ a {
   font-size: 1.2rem;
 }
 
+.results h2:focus {
+  outline: none;
+}
+
 .results h2.lost {
   color: var(--bad);
 }
@@ -533,6 +551,28 @@ button.wide {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .app {
+    padding-inline: 8px;
+  }
+
+  .top .side {
+    gap: 4px;
+  }
+
+  .top h1 {
+    font-size: 1.15rem;
+  }
+
+  button.icon {
+    width: 32px;
+  }
+
+  .top nav {
+    gap: 4px 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -70,12 +70,13 @@ type DrawOptions = {
   /** Opacity per visible layer; absent layers are not drawn. */
   alpha: Partial<Record<MapLayer, number>>;
   labels: boolean;
+  language: 'en' | 'es';
 };
 
 export function draw(
   context: CanvasRenderingContext2D,
   map: Prepared,
-  { view, ratio, width, height, colours, alpha, labels }: DrawOptions,
+  { view, ratio, width, height, colours, alpha, labels, language }: DrawOptions,
 ): void {
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
@@ -127,7 +128,9 @@ export function draw(
     }
   }
   context.globalAlpha = 1;
-  if (labels) drawLabels(context, map, view, width, height, colours);
+  if (labels) {
+    drawLabels(context, map, view, width, height, colours, language);
+  }
 }
 
 /** Names at screen size, skipping any that would overlap. */
@@ -138,6 +141,7 @@ function drawLabels(
   width: number,
   height: number,
   colours: Colours,
+  language: 'en' | 'es',
 ): void {
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
@@ -150,7 +154,8 @@ function drawLabels(
     const y = city.y * view.k + view.y;
     if (x < 0 || x > width || y < 0 || y > height) continue;
     context.font = `${city.capital ? '700 13px' : '500 12px'} system-ui, sans-serif`;
-    const w = context.measureText(city.name).width;
+    const name = (language === 'es' && city.es) || city.name;
+    const w = context.measureText(name).width;
     const options = [
       [x + 9, y - 7],
       [x - 9 - w, y - 7],
@@ -173,9 +178,9 @@ function drawLabels(
     context.textBaseline = 'middle';
     context.lineWidth = 3.5;
     context.strokeStyle = colours.halo;
-    context.strokeText(city.name, spot[0], spot[1] + 7);
+    context.strokeText(name, spot[0], spot[1] + 7);
     context.fillStyle = colours.city;
-    context.fillText(city.name, spot[0], spot[1] + 7);
+    context.fillText(name, spot[0], spot[1] + 7);
   }
   context.restore();
 }

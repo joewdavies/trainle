@@ -18,7 +18,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       <p>{t.help.squares}</p>
       <p>{t.help.zoom}</p>
       <p class="dim">{t.newAtMidnight}</p>
-      <button type="button" class="primary wide" onClick={onClose}>
+      <button type="button" class="primary wide" autofocus onClick={onClose}>
         {t.help.play}
       </button>
     </Dialog>

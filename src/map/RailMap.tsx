@@ -3,6 +3,7 @@ import { useText } from '../i18n';
 import type { MapLayer } from '../lib/game';
 import type { CountryData } from '../lib/types';
 import { draw, prepare, readColours } from './draw';
+import { homeView, measure, visibleLength } from './frame';
 import { fitProjection } from './projection';
 import { clampView, HOME, zoomAt, type View } from './view';
 
@@ -41,19 +42,53 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  const map = useMemo(
-    () =>
-      size.width > 0 && size.height > 0
-        ? prepare(data, fitProjection(data, size.width, size.height))
-        : null,
-    [data, size.width, size.height],
-  );
-
-  // A new country or a new frame size starts from the fitted view.
-  useEffect(() => {
-    view.current = HOME;
-    setMoved(false);
+  const scene = useMemo(() => {
+    if (size.width === 0 || size.height === 0) return null;
+    const projection = fitProjection(data, size.width, size.height);
+    return {
+      map: prepare(data, projection),
+      extents: measure(data, projection),
+    };
   }, [data, size.width, size.height]);
+  const map = scene?.map;
+
+  const home = scene
+    ? homeView(scene.extents, layers, size.width, size.height)
+    : HOME;
+  /** A clue that cannot be seen needs saying so (remote islands). */
+  const noNeighbours =
+    scene !== null &&
+    layers.includes('neighbours') &&
+    visibleLength(scene.extents.neighbours, home, size.width, size.height) < 25;
+
+  // Move to the view that shows every clue so far, gently when it changes.
+  const framed = useRef<typeof scene>(null);
+  useEffect(() => {
+    if (!scene) return;
+    const from = view.current;
+    const fresh = framed.current?.map !== scene.map;
+    framed.current = scene;
+    setMoved(false);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (fresh || still) {
+      view.current = home;
+      paint.current();
+      return;
+    }
+    const start = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / FADE_MS));
+      const e = t * (2 - t);
+      view.current = {
+        k: from.k + (home.k - from.k) * e,
+        x: from.x + (home.x - from.x) * e,
+        y: from.y + (home.y - from.y) * e,
+      };
+      paint.current();
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [scene, home.k, home.x, home.y]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -94,6 +129,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
         colours,
         alpha,
         labels: revealed,
+        language,
       });
       if (fading) schedule();
     };
@@ -103,19 +139,17 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     paint.current = schedule;
     render();
     return () => cancelAnimationFrame(frame);
-  }, [map, layers.join(), revealed, theme, size.width, size.height]);
+  }, [map, layers.join(), revealed, theme, language, size.width, size.height]);
 
   const apply = (next: View) => {
     view.current = clampView(next, size.width, size.height);
-    setMoved(
-      view.current.k !== 1 || view.current.x !== 0 || view.current.y !== 0,
-    );
+    setMoved(true);
     paint.current();
   };
   const zoom = (factor: number) =>
     apply(zoomAt(view.current, factor, size.width / 2, size.height / 2));
   const reset = () => {
-    view.current = HOME;
+    view.current = home;
     setMoved(false);
     paint.current();
   };
@@ -174,7 +208,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     };
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => element.removeEventListener('wheel', onWheel);
-  }, [size.width, size.height]);
+  }, [size.width, size.height, scene]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const step = 40;
@@ -213,6 +247,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       />
+      {noNeighbours && <p class="map-note">{t.noNeighbours}</p>}
       <div class="map-legend" aria-hidden="true">
         <span class="key-rail">{t.legendRail}</span>
         {data.highSpeedKm > 0 && (

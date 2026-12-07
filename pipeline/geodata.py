@@ -46,7 +46,9 @@ class Country:
 
 @dataclass
 class Place:
-    name: str
+    name: str  # Natural Earth's own name, used to match config entries
+    name_en: str
+    name_es: str
     iso3: str
     lon: float
     lat: float
@@ -110,6 +112,8 @@ def load_places() -> list[Place]:
         places.append(
             Place(
                 name=p["NAME"],
+                name_en=p.get("NAME_EN") or p["NAME"],
+                name_es=p.get("NAME_ES") or p.get("NAME_EN") or p["NAME"],
                 iso3=iso3,
                 lon=lon,
                 lat=lat,
@@ -124,19 +128,19 @@ def load_coastline() -> list[BaseGeometry]:
     return [shape(f["geometry"]) for f in _features("ne_10m_coastline")]
 
 
-def load_lakes() -> list[BaseGeometry]:
-    """Large lakes only (scalerank 0-3)."""
+def load_lakes(max_rank: int = 3) -> list[BaseGeometry]:
+    """Lakes; the default is the large ones only."""
     return [
         shape(f["geometry"]).buffer(0)
         for f in _features("ne_10m_lakes")
-        if f["properties"]["scalerank"] <= 3
+        if f["properties"]["scalerank"] <= max_rank
     ]
 
 
-def load_rivers() -> list[BaseGeometry]:
-    """Major rivers, used where a country has no coast and few lakes."""
+def load_rivers(max_rank: int = 5) -> list[BaseGeometry]:
+    """Rivers, used where a country has no coast and few lakes."""
     return [
         shape(f["geometry"])
         for f in _features("ne_10m_rivers_lake_centerlines")
-        if f["geometry"] and f["properties"]["scalerank"] <= 5
+        if f["geometry"] and f["properties"]["scalerank"] <= max_rank
     ]
