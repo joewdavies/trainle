@@ -2,13 +2,6 @@ import { LAUNCH_DATE } from '../constants';
 
 const MS_PER_DAY = 86_400_000;
 
-/** The player's local calendar date, as YYYY-MM-DD. */
-export function dateKey(now: Date = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
 /** Calendar days as UTC midnights, so daylight saving cannot skew the count. */
 function dayNumber(key: string): number {
   const [year = 0, month = 1, day = 1] = key.split('-').map(Number);
@@ -34,9 +27,4 @@ export function keyForPuzzle(
 /** 0 = Sunday. */
 export function weekday(key: string): number {
   return new Date(dayNumber(key) * MS_PER_DAY).getUTCDay();
-}
-
-export function msUntilMidnight(now: Date = new Date()): number {
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  return next.getTime() - now.getTime();
 }

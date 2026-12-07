@@ -1,32 +1,22 @@
+import { countries } from '@joewdavies/minigame-kit';
 import { describe, expect, test } from 'vitest';
-import { feedback } from './feedback';
-import { bearing, direction, distanceKm, proximity } from './geo';
+import all from '../../public/data/all-countries.json';
+import { countryNamed, measureWith, toGuessView } from './feedback';
+import { distanceKm, proximity } from './geo';
 
-const madrid = { lat: 40.42, lon: -3.7 };
-const paris = { lat: 48.86, lon: 2.35 };
+const places = new Map(all.map((c) => [c.iso3, c]));
+const spain = countryNamed('Spain')!;
+const france = countryNamed('France')!;
 
 describe('geometry', () => {
   test('distance', () => {
+    const madrid = { lat: 40.42, lon: -3.7 };
+    const paris = { lat: 48.86, lon: 2.35 };
     expect(distanceKm(madrid, paris)).toBeCloseTo(1053, -1);
     expect(distanceKm(madrid, madrid)).toBe(0);
     expect(distanceKm({ lat: 0, lon: 0 }, { lat: 0, lon: 180 })).toBeCloseTo(
       20015,
       -1,
-    );
-  });
-
-  test('bearing and compass direction', () => {
-    const origin = { lat: 0, lon: 0 };
-    expect(bearing(origin, { lat: 10, lon: 0 })).toBeCloseTo(0);
-    expect(bearing(origin, { lat: 0, lon: 10 })).toBeCloseTo(90);
-    expect(direction(bearing(madrid, paris))).toBe('NE');
-    expect(direction(359)).toBe('N');
-    expect(direction(180)).toBe('S');
-  });
-
-  test('takes the short way across the antimeridian', () => {
-    expect(bearing({ lat: 0, lon: 179 }, { lat: 0, lon: -179 })).toBeCloseTo(
-      90,
     );
   });
 
@@ -38,15 +28,26 @@ describe('geometry', () => {
   });
 
   test('feedback on a guess', () => {
-    const es = { iso3: 'ESP', en: 'Spain', es: 'España', aliases: [] };
-    const fr = { iso3: 'FRA', en: 'France', es: 'Francia', aliases: [] };
-    const hint = feedback({ ...es, ...madrid }, { ...fr, ...paris });
-    expect(hint).toMatchObject({ heading: 'NE', correct: false });
-    expect(hint.proximity).toBe(95);
-    expect(feedback({ ...es, ...madrid }, { ...es, ...madrid })).toMatchObject({
-      km: 0,
+    expect(countries).toContain(spain);
+    const hint = toGuessView(spain, france, places, 'es');
+    expect(hint).toMatchObject({
+      name: 'España',
+      direction: 'NE',
+      correct: false,
+    });
+    expect(hint.proximity).toBeGreaterThan(90);
+    expect(toGuessView(spain, spain, places, 'en')).toMatchObject({
+      distanceKm: 0,
       proximity: 100,
       correct: true,
     });
+  });
+
+  test('the share text measures stored guesses', () => {
+    const game = { countryName: 'France' } as never;
+    expect(measureWith(places)('Spain', game)).toMatchObject({
+      direction: 'NE',
+    });
+    expect(measureWith(places)('Atlantis', game)).toBeNull();
   });
 });

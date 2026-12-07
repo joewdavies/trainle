@@ -1,7 +1,9 @@
-export type Names = { en: string; es: string };
+export type Names = { en: string; es: string; fr: string; de: string };
 
-export type GuessCountry = Names & {
+export type GuessCountry = {
   iso3: string;
+  en: string;
+  es: string;
   aliases: string[];
   lon: number;
   lat: number;
@@ -17,8 +19,10 @@ export type IndexEntry = {
 
 export type City = {
   name: string;
-  /** Spanish name, when it differs. */
+  /** Other languages, where they differ. */
   es?: string;
+  fr?: string;
+  de?: string;
   lon: number;
   lat: number;
   capital: boolean;
@@ -29,7 +33,7 @@ export type LayerName =
 
 export type CountryData = {
   iso3: string;
-  name: Names;
+  name: { en: string; es: string };
   aliases: string[];
   fact: Names | null;
   centroid: [number, number];

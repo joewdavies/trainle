@@ -1,35 +1,27 @@
-# 🚆 Trainle
+# Trainle
 
 A daily geography game: one mystery country, only its railway network, six
-guesses. A sister game to [Statle](https://joewdavies.github.io/statle/).
+guesses. A sister game to [Statle](https://joewdavies.github.io/statle/), built
+on the same [minigame kit](https://github.com/joewdavies/minigame-kit).
 
 **Play: <https://joewdavies.github.io/trainle/>**
 
-| Start                                                            | After four guesses                                               | Solved                                                         | Dark mode                                       |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
-| ![Only the railways, high-speed lines in orange](docs/start.png) | ![Coastline, cities, capital and border added](docs/playing.png) | ![Labelled map with the answer and rail lengths](docs/won.png) | ![India's network on a dark map](docs/dark.png) |
+| Start                                | After four guesses                                               | Game over                                    | Dark mode                    |
+| ------------------------------------ | ---------------------------------------------------------------- | -------------------------------------------- | ---------------------------- |
+| ![Only the railways](docs/start.png) | ![Coastline, cities, capital and border added](docs/playing.png) | ![Labelled map and factsheet](docs/lost.png) | ![A dark map](docs/dark.png) |
 
 ## How to play
 
 1. You see only the country's railways. Thick orange lines are high-speed.
-2. Guess a country. Any country or territory counts, and common aliases work
-   ("UK", "USA", "Czech Republic").
+2. Guess a country.
 3. A wrong guess shows the distance, direction and proximity to the answer, and
    adds a layer to the map: coastline and large lakes, then major cities, the
    capital, the border and finally the neighbouring countries.
 4. The network is always fitted to the frame, so its size gives nothing away.
 
-The shared result has no spoilers: 🟥 far, 🟨 close (85 % or more), 🟩 correct.
-
-```
-Trainle #42 🚆 3/6
-🟥🟨🟩
-joewdavies.github.io/trainle
-```
-
-Practice mode gives unlimited random countries and does not touch your
-statistics. Everything is stored in your browser: there are no accounts, ads or
-trackers.
+Screens, controls, statistics and the shared result are the kit's, so they work
+as in Statle. Everything is stored in your browser: there are no accounts, ads
+or trackers.
 
 ## Run locally
 
@@ -41,6 +33,7 @@ npm run dev        # http://localhost:5173/trainle/
 npm test           # unit tests
 npm run build      # type check and production build in dist/
 npm run test:e2e   # browser tests against the build
+npm run test:visual # screenshot comparisons
 npm run check      # everything CI runs
 ```
 
@@ -49,7 +42,10 @@ Playwright needs a browser: `npx playwright install chromium`, or set
 iPhone tests on WebKit; set `PW_WEBKIT=1` to do the same locally.
 
 `npm run screenshots` retakes the pictures above and `npm run icons` redraws the
-app icons.
+logo and app icons. Screenshot baselines are kept per operating system; after a
+meant change run `npm run test:visual -- --update-snapshots`, and for Linux
+delete `tests/visual/__screenshots__/linux` so CI records them, then commit the
+files from its artifact.
 
 ## Rebuild the data
 
@@ -105,15 +101,16 @@ affiliated with the Melbourne train-station game at trainle.fun.
 - Monday and Tuesday are easy (difficulty 1), Wednesday to Friday medium,
   weekends hard.
 - Because the schedule is computed from the list of countries, **adding or
-  removing a country, or changing a difficulty, reshuffles it**. A game already
-  started keeps its country. Merge data refreshes that change the list with that
-  in mind.
+  removing a country, or changing a difficulty, reshuffles it**, including for
+  a game already started that day. Merge data refreshes that change the list
+  with that in mind.
 
 ## Deployment
 
 A push to `main` builds and deploys to GitHub Pages (`deploy.yml`). The
 repository has to be public (or on a paid plan) with _Settings → Pages → Source:
 GitHub Actions_; while it is private the workflow is skipped. `ci.yml` lints,
-type-checks, tests, builds and checks the bundle size on every push.
+type-checks, tests, builds, checks the bundle size and compares screenshots on
+every push.
 
 Design choices are recorded in [`DECISIONS.md`](DECISIONS.md).

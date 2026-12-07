@@ -1,0 +1,22 @@
+/* Trainle's own tokens: the colours of its map. */
+:root {
+  --map-bg: var(--mantine-color-gray-0);
+  --map-rail: var(--mantine-color-gray-9);
+  --map-highspeed: #e8590c;
+  --map-water: #4c9ac9;
+  --map-border: var(--mantine-color-gray-6);
+  --map-neighbours: #c1c7cd;
+  --map-city: var(--mantine-color-gray-8);
+  --map-halo: var(--mantine-color-gray-0);
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --map-bg: var(--mantine-color-dark-8);
+  --map-rail: var(--mantine-color-gray-2);
+  --map-highspeed: #ff922b;
+  --map-water: #3b82b0;
+  --map-border: #7c838b;
+  --map-neighbours: #44484e;
+  --map-city: var(--mantine-color-gray-1);
+  --map-halo: var(--mantine-color-dark-8);
+}

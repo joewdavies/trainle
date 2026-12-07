@@ -1,72 +1,81 @@
 import { expect } from '@playwright/test';
 import {
   ANSWER,
+  DAY_KEY,
   guess,
-  layers,
+  input,
+  map,
   openGame,
-  PUZZLE,
   rows,
   shared,
+  submit,
   test,
   WRONG,
 } from './helpers';
 
-test('the first visit shows How to play, later visits do not', async ({
+const result = (page: import('@playwright/test').Page) =>
+  page.getByRole('region', { name: 'Game result' });
+
+test("the header matches Statle's and nothing opens by itself", async ({
   page,
 }) => {
-  await page.goto('./');
-  const dialog = page.getByRole('dialog', { name: 'How to play' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(dialog).toBeHidden();
-
-  await page.reload();
-  await expect(page.getByTestId('map')).toBeVisible();
+  await openGame(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'How to play' }).click();
-  await expect(dialog).toBeVisible();
+  const buttons = page.locator('.trainle-navbar button');
+  await expect(buttons).toHaveCount(4);
+  expect(
+    await buttons.evaluateAll((all) =>
+      all.map((button) => button.getAttribute('aria-label')),
+    ),
+  ).toEqual(
+    ['Help & About', 'Open stats', 'Change language', /colou?r scheme/i].map(
+      (label) =>
+        typeof label === 'string' ? label : expect.stringMatching(label),
+    ),
+  );
+  await expect(page.locator('.trainle-navbar a')).toHaveCount(0);
 });
 
-test('winning in three gives the right share text', async ({ page }) => {
+test('winning in three gives the shared share text', async ({ page }) => {
   await openGame(page);
   await guess(page, WRONG[0]!);
   await guess(page, WRONG[1]!);
-  await guess(page, ANSWER.en);
+  await guess(page, ANSWER);
 
-  await expect(page.getByRole('heading', { name: /You won/ })).toBeVisible();
-  await expect(page.getByTestId('answer')).toHaveText(ANSWER.en);
-  await expect(rows(page)).toHaveCount(3);
+  await expect(result(page).getByRole('status')).toHaveText('You won!');
+  await expect(result(page)).toContainText(`Country: ${ANSWER}`);
+  await expect(page.getByText('Factsheet')).toBeVisible();
+  await expect(input(page)).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Share result' }).click();
   await expect.poll(() => shared(page)).toBeTruthy();
-  const text = (await shared(page))!;
-  expect(text.split('\n')).toEqual([
-    `Trainle #${PUZZLE} 🚆 3/6`,
-    expect.stringMatching(/^(🟥|🟨){2}🟩$/u),
-    'joewdavies.github.io/trainle',
-  ]);
-  expect(text).not.toContain(ANSWER.en);
+  const lines = (await shared(page))!.split('\n');
+  expect(lines).toHaveLength(7);
+  expect(lines[0]).toMatch(/^Trainle \([\d/]+\) 3\/6 \(100%\)$/);
+  expect(lines[1]).toBe('🔥 Current Win Streak: 1');
+  expect(lines[6]).toBe('https://joewdavies.github.io/trainle');
+  expect(lines.join('\n')).not.toContain(ANSWER);
 });
 
-test('six wrong guesses lose with X/6', async ({ page }) => {
+test('six wrong guesses lose', async ({ page }) => {
   await openGame(page);
   for (const name of WRONG.slice(0, 6)) await guess(page, name);
 
-  await expect(page.getByRole('heading', { name: 'Game over' })).toBeVisible();
-  await expect(page.getByTestId('answer')).toHaveText(ANSWER.en);
+  await expect(result(page).getByRole('status')).toHaveText('Game over');
+  await expect(result(page)).toContainText(`Country: ${ANSWER}`);
   await page.getByRole('button', { name: 'Share result' }).click();
-  await expect.poll(() => shared(page)).toContain(`#${PUZZLE} 🚆 X/6`);
+  await expect.poll(() => shared(page)).toContain('6/6');
 });
 
 test('each wrong guess adds the next layer', async ({ page }) => {
   await openGame(page);
   const order = ['rail', 'water', 'cities', 'capital', 'border', 'neighbours'];
   for (let i = 0; i < order.length; i++) {
-    await expect(layers(page)).toHaveAttribute(
+    await expect(map(page)).toHaveAttribute(
       'data-layers',
       order.slice(0, i + 1).join(' '),
     );
+    await expect(page.getByText(`${i + 1} / 6`)).toBeVisible();
     await guess(page, WRONG[i]!);
   }
 });
@@ -79,135 +88,97 @@ test('reloading mid-game resumes it', async ({ page }) => {
 
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).first()).toContainText(WRONG[0]!);
-  await expect(layers(page)).toHaveAttribute(
-    'data-layers',
-    'rail water cities',
-  );
+  await expect(map(page)).toHaveAttribute('data-layers', 'rail water cities');
 });
 
 test('a finished game shows its result again, counted once', async ({
   page,
 }) => {
   await openGame(page);
-  await guess(page, ANSWER.en);
+  await guess(page, ANSWER);
   await page.reload();
 
-  await expect(page.getByRole('heading', { name: /You won/ })).toBeVisible();
-  await expect(page.getByRole('combobox')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Statistics' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Statistics' });
-  await expect(dialog.locator('dd')).toHaveText(['1', '100', '1', '1']);
+  await expect(result(page).getByRole('status')).toHaveText('You won!');
+  await expect(input(page)).toHaveCount(0);
+  const items = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('trainleHistory.v1')!).items.length,
+  );
+  expect(items).toBe(1);
+  await page.getByRole('button', { name: 'Open stats' }).click();
+  await expect(page.getByRole('dialog')).toContainText(ANSWER);
 });
 
-test('practice mode leaves the statistics and daily game alone', async ({
-  page,
-}) => {
+test('bad guesses are rejected with a message', async ({ page }) => {
   await openGame(page);
-  await guess(page, WRONG[0]!);
-  await page.getByRole('button', { name: 'Practice' }).click();
-  await expect(rows(page)).toHaveCount(0);
-  for (const name of WRONG.slice(0, 6)) await guess(page, name);
-  // The practice answer might be one of the guesses, ending the round early.
-  await expect(
-    page.getByRole('button', { name: 'Play another' }),
-  ).toBeVisible();
-
-  await page.getByRole('button', { name: 'Statistics' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Statistics' });
-  await expect(dialog.locator('dd')).toHaveText(['0', '0', '0', '0']);
-  await dialog.getByRole('button', { name: 'Close' }).click();
-
-  await page.getByRole('button', { name: 'Play another' }).click();
-  await expect(rows(page)).toHaveCount(0);
-  await page.getByRole('button', { name: `Daily #${PUZZLE}` }).click();
-  await expect(rows(page)).toHaveCount(1);
-});
-
-test('the autocomplete works by keyboard and rejects bad guesses', async ({
-  page,
-}) => {
-  await openGame(page);
-  const input = page.getByRole('combobox', { name: 'Country' });
-  await input.pressSequentially('icel');
-  await expect(page.getByRole('option', { name: 'Iceland' })).toBeVisible();
-  await input.press('ArrowDown');
-  await input.press('Enter');
-  await expect(rows(page)).toContainText(['Iceland']);
-
   await guess(page, 'Iceland');
-  await expect(page.getByRole('alert')).toHaveText('Already guessed');
-  await guess(page, 'Narnia');
-  await expect(page.getByRole('alert')).toHaveText('Country not found');
+  await submit(page, 'Iceland');
+  await expect(page.getByText('Already guessed')).toBeVisible();
+  await submit(page, 'Narnia');
+  await expect(page.getByText('Country not found')).toBeVisible();
   await expect(rows(page)).toHaveCount(1);
 });
 
-test('tapping a suggestion then Guess works one-handed', async ({ page }) => {
+test('typing, choosing with the keyboard and Enter guesses', async ({
+  page,
+}) => {
   await openGame(page);
-  await page.getByRole('combobox').fill('uk');
-  await page.getByRole('option', { name: 'United Kingdom' }).click();
-  await page.getByRole('button', { name: 'Guess', exact: true }).click();
-  await expect(rows(page)).toHaveCount(1);
+  await page.keyboard.press('/');
+  await expect(input(page)).toBeFocused();
+  await input(page).pressSequentially('icel');
+  await expect(page.getByRole('option', { name: 'Iceland' })).toBeVisible();
+  await input(page).press('ArrowDown');
+  await input(page).press('Enter');
+  await input(page).press('Enter');
+  await expect(rows(page)).toContainText(['Iceland']);
+});
+
+test('the dice suggests a country', async ({ page }) => {
+  await openGame(page);
+  await page.getByRole('button', { name: 'Roll suggestion' }).click();
+  await expect(page.getByText('You rolled the dice!')).toBeVisible();
+  await expect(input(page)).not.toHaveValue('');
 });
 
 test('the language and theme choices are remembered', async ({ page }) => {
   await openGame(page);
-  await page.getByRole('button', { name: 'cambiar a español' }).click();
-  await page.getByRole('button', { name: 'Cambiar modo oscuro' }).click();
+  const scheme = () =>
+    page.locator('html').getAttribute('data-mantine-color-scheme');
+  const before = await scheme();
+  await page.locator('.trainle-navbar button').last().click();
+  await expect.poll(scheme).not.toBe(before);
+  await page.getByRole('button', { name: 'Change language' }).click();
+  await page.getByRole('menuitem', { name: 'Français' }).click();
   await page.reload();
-  await expect(page.getByRole('combobox', { name: 'País' })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('textbox', { name: 'Pays' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  expect(await scheme()).not.toBe(before);
+});
+
+test('the first release’s saved game carries over', async ({ page }) => {
+  await page.addInitScript((day) => {
+    if (localStorage.getItem('trainleHistory.v1')) return;
+    localStorage.setItem(
+      `trainle:daily:${day}`,
+      JSON.stringify({ iso3: 'IRL', guesses: ['ISL'], status: 'playing' }),
+    );
+  }, DAY_KEY);
+  await openGame(page);
+  await expect(rows(page)).toHaveText([/Iceland/]);
 });
 
 test('the map zooms and resets', async ({ page }) => {
   await openGame(page);
-  const canvas = page.locator('canvas');
-  // The drawing itself: a screenshot would include the buttons over the map.
-  await expect
-    .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL().length))
-    .toBeGreaterThan(5000);
-  // Colour values differing from the first call. Browsers do not redraw bit for
-  // bit: Chromium moves a canvas that is read back to software rendering, and
-  // WebKit varies a few anti-aliased edges. So the baseline is taken after one
-  // zoom and reset, and a little noise is allowed.
-  const changed = () =>
-    canvas.evaluate((c: HTMLCanvasElement) => {
-      const store = window as unknown as { first?: Uint8ClampedArray };
-      const now = c
-        .getContext('2d')!
-        .getImageData(0, 0, c.width, c.height).data;
-      const first = (store.first ??= now);
-      return now.reduce((n, value, i) => n + (value === first[i] ? 0 : 1), 0);
-    });
-  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
   const reset = page.getByRole('button', { name: 'Reset view' });
-  // Read twice to settle the rendering mode, then redraw through a reset.
-  await changed();
-  await changed();
-  await zoomIn.click();
+  await expect(reset).toBeHidden();
+  const drawing = () =>
+    page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await expect.poll(async () => (await drawing()).length).toBeGreaterThan(5000);
+  const before = await drawing();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(reset).toBeVisible();
+  await expect.poll(drawing).not.toBe(before);
   await reset.click();
   await expect(reset).toBeHidden();
-  await page.evaluate(
-    () =>
-      new Promise((done) =>
-        requestAnimationFrame(() => requestAnimationFrame(done)),
-      ),
-  );
-  await canvas.evaluate(() => {
-    delete (window as unknown as { first?: Uint8ClampedArray }).first;
-  });
-  expect(await changed()).toBe(0);
-  await zoomIn.click();
-  await expect.poll(changed).toBeGreaterThan(1000);
-  await reset.click();
-  await expect.poll(changed).toBeLessThan(100);
-});
-
-test('the guess controls fit on the first screen', async ({ page }) => {
-  await openGame(page);
-  const button = page.getByRole('button', { name: 'Guess', exact: true });
-  await expect(button).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('li.empty').last()).toBeInViewport({ ratio: 1 });
 });
 
 test('a failed download can be retried', async ({ page }) => {
@@ -215,7 +186,36 @@ test('a failed download can be retried', async ({ page }) => {
     times: 1,
   });
   await page.goto('./');
-  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByTestId('map')).toBeVisible();
+  await expect(map(page)).toBeVisible();
+});
+
+test('the console stays clean', async ({ page }) => {
+  const messages: string[] = [];
+  page.on('console', (message) => {
+    if (['error', 'warning'].includes(message.type())) {
+      messages.push(message.text());
+    }
+  });
+  await page.route(/flagcdn\.com|buymeacoffee\.com/, (route) => route.abort());
+  await openGame(page);
+  await guess(page, WRONG[0]!);
+  // Some warnings only appear a few seconds after load.
+  await page.waitForTimeout(4000);
+  expect(messages).toEqual([]);
+});
+
+test.describe('on the smallest common phone', () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test('nothing overflows sideways', async ({ page }) => {
+    await openGame(page);
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await guess(page, 'United Arab Emirates');
+    expect(await overflow()).toBeLessThanOrEqual(0);
+  });
 });

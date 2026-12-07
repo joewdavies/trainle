@@ -5,8 +5,9 @@ import { geoDistance } from 'd3-geo';
 import { describe, expect, test } from 'vitest';
 import all from '../public/data/all-countries.json';
 import index from '../public/data/index.json';
-import { en } from './i18n/en';
-import { es } from './i18n/es';
+import { countries as pickable } from '@joewdavies/minigame-kit';
+import { translations } from './i18n';
+import { ISO3 } from './lib/codes';
 import { decodeLines } from './lib/data';
 import type { CountryData } from './lib/types';
 import { MAP_LAYERS } from './lib/game';
@@ -38,6 +39,8 @@ describe('published data', () => {
     expect(data.lengthKm).toBeGreaterThanOrEqual(300);
     expect(data.fact?.en).toBeTruthy();
     expect(data.fact?.es).toBeTruthy();
+    expect(data.fact?.fr).toBeTruthy();
+    expect(data.fact?.de).toBeTruthy();
     expect(data.layers.rail.length).toBeGreaterThan(0);
     expect(data.layers.border.length).toBeGreaterThan(0);
     expect(data.cities.filter((c) => c.capital).length).toBeLessThanOrEqual(1);
@@ -107,12 +110,18 @@ test.each(index.countries)(
   },
 );
 
-test('both languages have the same strings', () => {
-  const keys = (value: object, prefix = ''): string[] =>
-    Object.entries(value).flatMap(([key, item]) =>
-      typeof item === 'object'
-        ? keys(item as object, `${prefix}${key}.`)
-        : [prefix + key],
-    );
-  expect(keys(es)).toEqual(keys(en));
+test('every pickable country has a point, and every answer can be picked', () => {
+  const offered = new Set(pickable.map((c) => ISO3[c.code]));
+  for (const country of pickable) {
+    expect(guessable.has(ISO3[country.code]!), country.name).toBe(true);
+  }
+  for (const { iso3 } of index.countries) {
+    expect(offered.has(iso3), iso3).toBe(true);
+  }
+});
+
+test('every language has the same strings', () => {
+  const keys = Object.keys(translations.es!);
+  expect(Object.keys(translations.fr!)).toEqual(keys);
+  expect(Object.keys(translations.de!)).toEqual(keys);
 });

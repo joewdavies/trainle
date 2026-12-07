@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "lint": "eslint . --max-warnings 0 && prettier --check . && npm run check:tokens",
+    "check:tokens": "minigame-check src scripts index.html vite.config.ts",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -16,19 +18,27 @@
     "size": "node scripts/check-bundle-size.js",
     "screenshots": "node scripts/screenshots.js",
     "icons": "node scripts/icons.js",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run size && npm run test:e2e"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run size && npm run test:e2e && npm run test:visual"
   },
   "dependencies": {
+    "@joewdavies/minigame-kit": "https://github.com/joewdavies/minigame-kit/archive/refs/tags/v0.1.0.tar.gz",
+    "@mantine/core": "^7.17.8",
+    "@mantine/hooks": "^7.17.8",
+    "@mantine/notifications": "^7.17.8",
+    "@tabler/icons-react": "^3.55.0",
     "d3-geo": "^3.1.2",
-    "preact": "^11.3.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
-    "@preact/preset-vite": "^2.10.6",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "jsdom": "^31.0.1",

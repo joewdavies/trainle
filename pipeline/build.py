@@ -339,10 +339,17 @@ def pick_cities(world: World, iso3: str, projector: Projector, frame) -> list[di
     renamed = world.config.get("city_names", {})
     result = []
     for p in chosen:
-        names = renamed.get(p.name, {"en": p.name_en, "es": p.name_es})
+        names = renamed.get(p.name) or {
+            "en": p.name_en,
+            "es": p.name_es,
+            "fr": p.name_fr,
+            "de": p.name_de,
+        }
         city = {"name": names["en"], "lon": round(p.lon, 3), "lat": round(p.lat, 3)}
-        if names["es"] != names["en"]:
-            city["es"] = names["es"]
+        for language in ("es", "fr", "de"):
+            name = names.get(language, names["en"])
+            if name != names["en"]:
+                city[language] = name
         city["capital"] = p is capital
         result.append(city)
     return result

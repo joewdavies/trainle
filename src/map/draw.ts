@@ -2,6 +2,7 @@ import { geoPath, type GeoProjection } from 'd3-geo';
 import type { MapLayer } from '../lib/game';
 import { decodeLines } from '../lib/data';
 import type { City, CountryData, LayerName } from '../lib/types';
+import type { Language } from '@joewdavies/minigame-kit';
 import type { View } from './view';
 
 export type Prepared = {
@@ -70,7 +71,7 @@ type DrawOptions = {
   /** Opacity per visible layer; absent layers are not drawn. */
   alpha: Partial<Record<MapLayer, number>>;
   labels: boolean;
-  language: 'en' | 'es';
+  language: Language;
 };
 
 export function draw(
@@ -141,7 +142,7 @@ function drawLabels(
   width: number,
   height: number,
   colours: Colours,
-  language: 'en' | 'es',
+  language: Language,
 ): void {
   context.save();
   context.setTransform(1, 0, 0, 1, 0, 0);
@@ -154,7 +155,7 @@ function drawLabels(
     const y = city.y * view.k + view.y;
     if (x < 0 || x > width || y < 0 || y > height) continue;
     context.font = `${city.capital ? '700 13px' : '500 12px'} system-ui, sans-serif`;
-    const name = (language === 'es' && city.es) || city.name;
+    const name = (language !== 'en' && city[language]) || city.name;
     const w = context.measureText(name).width;
     const options = [
       [x + 9, y - 7],

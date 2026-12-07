@@ -49,8 +49,8 @@ Non-obvious choices, and why.
   usual answer (Netherlands, South Africa, Tanzania, Sri Lanka). Israel's is
   Natural Earth's (Jerusalem), which many states and the EU do not recognise;
   change it under `capitals` in `config.yaml` if you prefer.
-- **City names** are Natural Earth's English and Spanish, with a short list of
-  corrections in `config.yaml`. They were not all checked.
+- **City names** are Natural Earth's English, Spanish, French and German, with a
+  short list of corrections in `config.yaml`. They were not all checked.
 - **Coordinates** are delta-encoded integers, about a third of a simplification
   step apart.
 - **Facts** were written by hand, kept to one sentence and chosen not to date.
@@ -61,35 +61,51 @@ Non-obvious choices, and why.
 - **Distance** is between the centres of each country's largest part.
   **Direction** is the rhumb line and **proximity** `100 − km/20000`, as in
   Statle, with wrong guesses capped at 99 %. Unlike Statle, bordering countries
-  are not shown as 1 km.
-- **Share squares:** 🟩 correct, 🟨 85 % or more (within about 3,000 km), 🟥 the
-  rest. The share format is the one in the brief rather than Statle's bars.
+  are not shown as 1 km: that would change the game's rules.
 - **The capital stays hidden** at the "major cities" step and appears at the
   next, so that step always adds something.
 - **Schedule** is recomputed in the browser from launch day; see the README for
-  what a data change does to it. A saved game keeps its country.
-- **Launch date** is 2026-12-07. Change `LAUNCH_DATE` in `src/constants.ts`
-  before the first public share if the game launches later, and never after.
-- **Practice** games are not saved, and never pick today's country.
-- **Country names** are English and Spanish.
+  what a data change does to it.
+- **Launch date** is 2026-12-07. Never move it now the game is public.
 - **The view zooms out** when the capital, border or neighbours would fall
   outside the frame. It starts fitted to the railways, so size still gives
   nothing away, and a unit test checks that every wrong guess shows something
   new for every country.
-- **On touch screens the input loses focus after a guess**, closing the keyboard
-  so the new layer is visible.
+
+## Shared look (December 2026)
+
+- **Statle is the reference**, and everything shared comes from
+  `@joewdavies/minigame-kit`: see its `DESIGN.md`. This replaced Preact and
+  hand-written CSS with Statle's React and Mantine.
+- **The kit is its own repository**, installed from a GitHub tag as a source
+  tarball. npm would need publishing rights for every release, GitHub Packages
+  needs a token even to read, and a git subtree would let each game drift.
+- **Size budget raised from 100 KB to 300 KB** (about 280 KB): React, Mantine and
+  the statistics' world map. `PROPOSALS.md` suggests loading the map later.
+- **The picker offers the kit's 197 countries**, not the earlier list of about
+  240 with territories. `src/lib/codes.ts` maps them to this game's data.
+- **The share text is Statle's**, replacing the square-per-guess line.
+- **Where the brief and Statle differed, Statle won:** there is no countdown to
+  the next puzzle and no statistics on the game-over screen, only "New puzzle at
+  local midnight" and the statistics button.
+- **Practice mode and the first-visit instructions are gone.** Saved games from
+  the first release are carried over by `src/lib/migrate.ts`; its totals-only
+  statistics are rebuilt from the saved days.
+- **French and German** were added with Statle's language menu, including facts
+  and city names. They were not checked by native speakers.
 
 ## Technology
 
-- **Preact**, not React and Mantine as in Statle, to stay far under the 100 KB
-  budget (about 25 KB). The look follows Statle with plain CSS, with a darker
-  blue for AA contrast.
 - **Canvas for every map**, not SVG: one code path, and pinch-zoom only changes a
   transform.
-- **System fonts**, no web fonts or third-party requests.
+- **System fonts**, no web fonts. The only third-party requests are Statle's own:
+  the flag on a win and the "Buy Me A Coffee" button in Help & About.
 - **No analytics**, although Statle uses GoatCounter.
+- **A service worker** keeps the day's game playable offline, which Statle does
+  not do. It has no visible part.
 - **Browser tests** run the iPhone viewport on WebKit (Safari's engine) in CI.
-  Locally everything runs on Chromium unless `PW_WEBKIT=1` is set.
+  Locally everything runs on Chromium unless `PW_WEBKIT=1` is set. Screenshot
+  comparisons run on Chromium.
 - **The data workflow does not work yet:** QLever refuses GitHub's runners, and
   this was not worked around. The way to fix it is to read Geofabrik extracts
   with osmium in `data.yml`.

@@ -1,25 +1,20 @@
-import { readFileSync } from 'node:fs';
 import { expect, test as base, type Page } from '@playwright/test';
-import { countryForPuzzle } from '../../src/lib/schedule';
-import type { GuessCountry, IndexEntry } from '../../src/lib/types';
-
-const json = (file: string) =>
-  JSON.parse(readFileSync(`public/data/${file}`, 'utf8'));
-
-const index = json('index.json').countries as IndexEntry[];
-const countries = json('all-countries.json') as GuessCountry[];
 
 /** A fixed day, so the answer is known: puzzle #42. */
-export const PUZZLE = 42;
 export const DAY = new Date(2027, 0, 17, 12, 0, 0);
-export const ANSWER = countries.find(
-  (c) => c.iso3 === countryForPuzzle(index, PUZZLE),
-)!;
+export const DAY_KEY = '2027-01-17';
+export const ANSWER = 'Ireland';
 
-/** Countries that are never today's answer. */
-export const WRONG = ['FJI', 'ISL', 'NPL', 'PNG', 'BHS', 'MLT', 'CYP']
-  .filter((iso3) => iso3 !== ANSWER.iso3)
-  .map((iso3) => countries.find((c) => c.iso3 === iso3)!.en);
+/** Countries that are never that day's answer. */
+export const WRONG = [
+  'Fiji',
+  'Iceland',
+  'Nepal',
+  'Papua New Guinea',
+  'Bahamas',
+  'Malta',
+  'Cyprus',
+];
 
 /** Any uncaught error in the page fails the test. */
 export const test = base.extend<{ page: Page }>({
@@ -47,19 +42,31 @@ export const test = base.extend<{ page: Page }>({
 export const shared = (page: Page) =>
   page.evaluate(() => (window as unknown as { shared?: string }).shared);
 
+export const input = (page: Page) =>
+  page.getByRole('textbox', { name: 'Country' });
+
 export async function openGame(page: Page): Promise<void> {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('map')).toBeVisible();
 }
 
-export async function guess(page: Page, name: string): Promise<void> {
-  const input = page.getByRole('combobox', { name: 'Country' });
-  await input.fill(name);
-  await input.press('Enter');
+export async function submit(page: Page, name: string): Promise<void> {
+  await input(page).fill(name);
+  await input(page).press('Escape');
+  await page.getByRole('button', { name: 'Guess', exact: true }).click();
 }
 
-export const rows = (page: Page) =>
-  page.getByRole('list', { name: 'Guesses' }).locator('li.row');
+// Counted here: a row shows for a frame before its reveal replaces it, so the
+// rows on screen cannot say how many guesses were made.
+const made = new WeakMap<Page, number>();
 
-export const layers = (page: Page) => page.getByTestId('map');
+/** A valid guess, waiting out the proximity reveal. */
+export async function guess(page: Page, name: string): Promise<void> {
+  const count = (made.get(page) ?? 0) + 1;
+  made.set(page, count);
+  await submit(page, name);
+  await expect(rows(page)).toHaveCount(count);
+}
+
+export const rows = (page: Page) => page.locator('.guess-row');
+export const map = (page: Page) => page.getByTestId('map');
