@@ -1,13 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useText } from '../i18n';
+import { ActionIcon, Badge, Text } from '@mantine/core';
+import { IconMinus, IconPlus, IconRefresh } from '@tabler/icons-react';
+import { useLanguage } from '@joewdavies/minigame-kit';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MapLayer } from '../lib/game';
 import type { CountryData } from '../lib/types';
+import { MAP_FADE_MS as FADE_MS } from '../tokens';
 import { draw, prepare, readColours } from './draw';
 import { homeView, measure, visibleLength } from './frame';
 import { fitProjection } from './projection';
 import { clampView, HOME, zoomAt, type View } from './view';
 
-const FADE_MS = 700;
+const LAYER_NAMES: Record<MapLayer, string> = {
+  rail: 'railway lines',
+  water: 'coastline and large lakes or rivers',
+  cities: 'major cities',
+  capital: 'the capital',
+  border: 'the border',
+  neighbours: 'neighbouring countries',
+};
 
 type Props = {
   data: CountryData;
@@ -19,13 +29,16 @@ type Props = {
 };
 
 export function RailMap({ data, layers, revealed, theme }: Props) {
-  const { t, language } = useText();
+  const { t, language } = useLanguage();
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [moved, setMoved] = useState(false);
   const view = useRef<View>(HOME);
   const paint = useRef<() => void>(() => {});
+  // A clue added while playing draws the eye, as Statle's clues do.
+  const [firstCount] = useState(layers.length);
+  const fresh = !revealed && layers.length > firstCount;
   /** When each layer first appeared; 0 means "already there". */
   const appeared = useRef(new Map<MapLayer, number>());
   const shownFor = useRef<string>('');
@@ -156,15 +169,15 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
 
   // Drag to pan, two fingers to pinch.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const position = (event: PointerEvent | WheelEvent) => {
+  const position = (event: { clientX: number; clientY: number }) => {
     const rect = canvas.current!.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
-  const onPointerDown = (event: PointerEvent) => {
+  const onPointerDown = (event: React.PointerEvent) => {
     canvas.current!.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, position(event));
   };
-  const onPointerMove = (event: PointerEvent) => {
+  const onPointerMove = (event: React.PointerEvent) => {
     const previous = pointers.current.get(event.pointerId);
     if (!previous) return;
     const next = position(event);
@@ -194,7 +207,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       y: zoomed.y + (next.y - previous.y) / 2,
     });
   };
-  const onPointerUp = (event: PointerEvent) => {
+  const onPointerUp = (event: React.PointerEvent) => {
     pointers.current.delete(event.pointerId);
   };
 
@@ -210,7 +223,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     return () => element.removeEventListener('wheel', onWheel);
   }, [size.width, size.height, scene]);
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = (event: React.KeyboardEvent) => {
     const step = 40;
     const current = view.current;
     const moves: Record<string, () => void> = {
@@ -230,46 +243,59 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     }
   };
 
+  const names = layers.map((layer) => t(LAYER_NAMES[layer])).join(', ');
   const label = revealed
-    ? t.mapLabelDone.replace('{country}', data.name[language])
-    : t.mapLabel.replace('{layers}', layers.map((l) => t.layers[l]).join(', '));
+    ? t('Labelled railway map of the answer')
+    : `${t('Railway map of the mystery country. Showing:')} ${names}`;
+
+  const button = (name: string, icon: React.ReactNode, run: () => void) => (
+    <ActionIcon size="lg" variant="default" aria-label={t(name)} onClick={run}>
+      {icon}
+    </ActionIcon>
+  );
 
   return (
-    <div class="map" ref={box} data-testid="map" data-layers={layers.join(' ')}>
-      <canvas
-        ref={canvas}
-        role="img"
-        aria-label={label}
-        tabIndex={0}
-        onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      />
-      {noNeighbours && <p class="map-note">{t.noNeighbours}</p>}
-      <div class="map-legend" aria-hidden="true">
-        <span class="key-rail">{t.legendRail}</span>
-        {data.highSpeedKm > 0 && (
-          <span class="key-highspeed">{t.legendHighSpeed}</span>
+    <div className="rail-map-frame">
+      {fresh && <div key={layers.length} className="rail-map-pulse new-clue" />}
+      <div
+        className="rail-map"
+        ref={box}
+        data-testid="map"
+        data-layers={layers.join(' ')}
+      >
+        <canvas
+          ref={canvas}
+          role="img"
+          aria-label={label}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        />
+        {noNeighbours && (
+          <Badge className="rail-map-note" variant="default">
+            {t('No other country nearby')}
+          </Badge>
         )}
-      </div>
-      <div class="map-buttons">
-        <button type="button" aria-label={t.zoomIn} onClick={() => zoom(1.6)}>
-          +
-        </button>
-        <button
-          type="button"
-          aria-label={t.zoomOut}
-          onClick={() => zoom(1 / 1.6)}
+        <Text
+          size="xs"
+          c="dimmed"
+          component="div"
+          className="rail-map-legend"
+          aria-hidden="true"
         >
-          −
-        </button>
-        {moved && (
-          <button type="button" aria-label={t.resetView} onClick={reset}>
-            ⟲
-          </button>
-        )}
+          <span className="key-rail">{t('Railway')}</span>
+          {data.highSpeedKm > 0 && (
+            <span className="key-highspeed">{t('High-speed')}</span>
+          )}
+        </Text>
+        <ActionIcon.Group orientation="vertical" className="rail-map-buttons">
+          {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
+          {button('Zoom out', <IconMinus stroke={1.5} />, () => zoom(1 / 1.6))}
+          {moved && button('Reset view', <IconRefresh stroke={1.5} />, reset)}
+        </ActionIcon.Group>
       </div>
     </div>
   );

@@ -49,6 +49,8 @@ class Place:
     name: str  # Natural Earth's own name, used to match config entries
     name_en: str
     name_es: str
+    name_fr: str
+    name_de: str
     iso3: str
     lon: float
     lat: float
@@ -114,6 +116,8 @@ def load_places() -> list[Place]:
                 name=p["NAME"],
                 name_en=p.get("NAME_EN") or p["NAME"],
                 name_es=p.get("NAME_ES") or p.get("NAME_EN") or p["NAME"],
+                name_fr=p.get("NAME_FR") or p.get("NAME_EN") or p["NAME"],
+                name_de=p.get("NAME_DE") or p.get("NAME_EN") or p["NAME"],
                 iso3=iso3,
                 lon=lon,
                 lat=lat,

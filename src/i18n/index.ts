@@ -1,22 +1,102 @@
-import { createContext } from 'preact';
-import { useContext } from 'preact/hooks';
-import { read } from '../lib/storage';
-import { en, type Strings } from './en';
-import { es } from './es';
+// Trainle's own sentences; everything shared is in the kit. Keys are English.
+import type { Translations } from '@joewdavies/minigame-kit';
 
-export type Language = 'en' | 'es';
+type Row = [en: string, es: string, fr: string, de: string];
 
-export const strings: Record<Language, Strings> = { en, es };
+const rows: Row[] = [
+  [
+    'You only see the railways of the mystery country. Thick coloured lines are high-speed railways.',
+    'Solo ves los ferrocarriles del país misterioso. Las líneas gruesas de color son de alta velocidad.',
+    'Vous ne voyez que les voies ferrées du pays mystère. Les lignes épaisses en couleur sont à grande vitesse.',
+    'Du siehst nur die Bahnstrecken des gesuchten Landes. Dicke farbige Linien sind Hochgeschwindigkeitsstrecken.',
+  ],
+  [
+    'After each guess, the map gains a layer, and you get feedback on distance, direction and proximity to the target.',
+    'Tras cada intento, el mapa gana una capa y verás la distancia, la dirección y la cercanía al objetivo.',
+    'Après chaque essai, la carte gagne une couche et vous obtenez la distance, la direction et la proximité de la cible.',
+    'Nach jedem Versuch kommt eine Kartenebene hinzu, und du erfährst Entfernung, Richtung und Nähe zum Ziel.',
+  ],
+  [
+    'Railways © OpenStreetMap contributors (ODbL). Boundaries and places: Natural Earth.',
+    'Ferrocarriles © colaboradores de OpenStreetMap (ODbL). Fronteras y lugares: Natural Earth.',
+    'Voies ferrées © les contributeurs d’OpenStreetMap (ODbL). Frontières et lieux : Natural Earth.',
+    'Bahnstrecken © OpenStreetMap-Mitwirkende (ODbL). Grenzen und Orte: Natural Earth.',
+  ],
+  [
+    'Not affiliated with the Melbourne train-station game at trainle.fun.',
+    'Sin relación con el juego de estaciones de tren de Melbourne en trainle.fun.',
+    'Sans lien avec le jeu des gares de Melbourne sur trainle.fun.',
+    'Ohne Verbindung zum Melbourner Bahnhofsspiel auf trainle.fun.',
+  ],
+  [
+    'Borders shown do not imply any position on disputed territories.',
+    'Las fronteras mostradas no implican ninguna posición sobre territorios en disputa.',
+    'Les frontières affichées n’impliquent aucune position sur les territoires disputés.',
+    'Die dargestellten Grenzen sind keine Stellungnahme zu umstrittenen Gebieten.',
+  ],
+  [
+    'No accounts, ads or tracking. Your results stay in this browser.',
+    'Sin cuentas, anuncios ni seguimiento. Tus resultados se quedan en este navegador.',
+    'Sans compte, publicité ni pistage. Vos résultats restent dans ce navigateur.',
+    'Keine Konten, Werbung oder Tracking. Deine Ergebnisse bleiben in diesem Browser.',
+  ],
+  ['Railway lines', 'Líneas férreas', 'Lignes ferroviaires', 'Bahnstrecken'],
+  ['High-speed', 'Alta velocidad', 'Grande vitesse', 'Hochgeschwindigkeit'],
+  ['Railway', 'Ferrocarril', 'Voie ferrée', 'Bahn'],
+  ['Fact', 'Dato', 'Le saviez-vous', 'Wissenswertes'],
+  ['none', 'ninguna', 'aucune', 'keine'],
+  [
+    'Labelled railway map of the answer',
+    'Mapa ferroviario rotulado de la respuesta',
+    'Carte ferroviaire annotée de la réponse',
+    'Beschriftete Bahnkarte der Lösung',
+  ],
+  [
+    'Railway map of the mystery country. Showing:',
+    'Mapa ferroviario del país misterioso. Se muestra:',
+    'Carte ferroviaire du pays mystère. Affiché :',
+    'Bahnkarte des gesuchten Landes. Zu sehen:',
+  ],
+  ['railway lines', 'líneas férreas', 'voies ferrées', 'Bahnstrecken'],
+  [
+    'coastline and large lakes or rivers',
+    'costa y grandes lagos o ríos',
+    'côtes, grands lacs ou fleuves',
+    'Küste und große Seen oder Flüsse',
+  ],
+  ['major cities', 'principales ciudades', 'grandes villes', 'große Städte'],
+  ['the capital', 'la capital', 'la capitale', 'die Hauptstadt'],
+  ['the border', 'la frontera', 'la frontière', 'die Grenze'],
+  ['neighbouring countries', 'países vecinos', 'pays voisins', 'Nachbarländer'],
+  [
+    'No other country nearby',
+    'No hay otro país cerca',
+    'Aucun autre pays à proximité',
+    'Kein anderes Land in der Nähe',
+  ],
+  ['Zoom in', 'Acercar', 'Zoom avant', 'Vergrößern'],
+  ['Zoom out', 'Alejar', 'Zoom arrière', 'Verkleinern'],
+  [
+    'Reset view',
+    'Restablecer vista',
+    'Réinitialiser la vue',
+    'Ansicht zurücksetzen',
+  ],
+  [
+    'The map data could not be loaded.',
+    'No se han podido cargar los datos del mapa.',
+    'Impossible de charger les données de la carte.',
+    'Die Kartendaten konnten nicht geladen werden.',
+  ],
+  ['Try again', 'Reintentar', 'Réessayer', 'Erneut versuchen'],
+  ['Loading…', 'Cargando…', 'Chargement…', 'Wird geladen…'],
+];
 
-export function initialLanguage(): Language {
-  const saved = read('trainle:language');
-  if (saved === 'en' || saved === 'es') return saved;
-  return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
-}
+const column = (index: 1 | 2 | 3) =>
+  Object.fromEntries(rows.map((row) => [row[0], row[index]]));
 
-export const LanguageContext = createContext<Language>('en');
-
-export function useText(): { t: Strings; language: Language } {
-  const language = useContext(LanguageContext);
-  return { t: strings[language], language };
-}
+export const translations: Translations = {
+  es: column(1),
+  fr: column(2),
+  de: column(3),
+};

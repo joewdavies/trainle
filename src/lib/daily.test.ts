@@ -1,5 +1,6 @@
+import { todayKeyLocal as dateKey } from '@joewdavies/minigame-kit';
 import { afterEach, describe, expect, test } from 'vitest';
-import { dateKey, msUntilMidnight, puzzleNumber, weekday } from './daily';
+import { puzzleNumber, weekday } from './daily';
 
 const original = process.env.TZ;
 afterEach(() => {
@@ -40,10 +41,4 @@ test('launch day is #1, and earlier clocks do not go below it', () => {
 
 test('weekday of a date key', () => {
   expect(weekday('2026-12-07')).toBe(1); // Monday
-});
-
-test('time left until midnight across a 23-hour day', () => {
-  process.env.TZ = 'Europe/Madrid';
-  // Clocks jump from 02:00 to 03:00 on 28 March 2027.
-  expect(msUntilMidnight(new Date(2027, 2, 28, 0, 0))).toBe(23 * 3_600_000);
 });

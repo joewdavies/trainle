@@ -2,57 +2,90 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <title>Trainle — Guess the country from its railways</title>
+    <meta http-equiv="x-ua-compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Trainle — Guess the country!</title>
     <meta
       name="description"
-      content="A daily geography game: one mystery country, only its railway network, six guesses."
-    />
-    <meta
-      name="theme-color"
-      content="#ffffff"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#1f2023"
-      media="(prefers-color-scheme: dark)"
+      content="Trainle is a daily country guessing game. One country per day for everyone, shown only by its railways."
     />
     <link rel="canonical" href="https://joewdavies.github.io/trainle/" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Icons / PWA -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#006E5C" />
+
+    <!-- Basic SEO -->
+    <meta
+      name="robots"
+      content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+    />
+    <meta name="author" content="Joe Davies" />
+    <meta name="application-name" content="Trainle" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Trainle" />
-    <meta
-      property="og:title"
-      content="Trainle — Guess the country from its railways"
-    />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="Trainle — Guess the country!" />
     <meta
       property="og:description"
       content="One country per day. Guess in up to 6 tries."
     />
     <meta property="og:url" content="https://joewdavies.github.io/trainle/" />
+
+    <!-- Small image first (WhatsApp uses this) -->
     <meta
       property="og:image"
-      content="https://joewdavies.github.io/trainle/og-image.png"
+      content="https://joewdavies.github.io/trainle/img/og-image-small.jpg"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="341" />
+    <meta property="og:image:height" content="341" />
+    <meta property="og:image:alt" content="Trainle — Guess the country!" />
+    <meta
+      property="og:image"
+      content="https://joewdavies.github.io/trainle/img/og-image.png"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+
+    <!-- Twitter (X) cards -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Trainle — Guess the country!" />
+    <meta
+      name="twitter:description"
+      content="One country per day. Guess in up to 6 tries."
+    />
+    <meta
+      name="twitter:image"
+      content="https://joewdavies.github.io/trainle/img/og-image.png"
+    />
+    <meta name="twitter:site" content="@joewdavies" />
+    <meta name="twitter:creator" content="@joewdavies" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Trainle",
+        "url": "https://joewdavies.github.io/trainle/",
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "description": "Daily country guessing game. One country per day. Guess in up to 6 tries.",
+        "inLanguage": "en",
+        "creator": { "@type": "Person", "name": "Joe Davies" }
+      }
+    </script>
   </head>
   <body>
-    <div id="root">
-      <main style="text-align: center">
-        <h1>TRAINLE</h1>
-        <p>Guess the country from its railways.</p>
-      </main>
-    </div>
-    <noscript
-      ><p style="text-align: center">Trainle needs JavaScript.</p></noscript
-    >
+    <div id="root"></div>
+    <noscript><p>Trainle needs JavaScript.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

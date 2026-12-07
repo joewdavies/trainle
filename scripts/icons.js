@@ -1,50 +1,79 @@
-// Renders the app icons and social preview image: npm run icons
+// Renders the logo, app icons and social images in Statle's style: black line
+// art for the header, white on green for icons. Run with: npm run icons
 import { chromium } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { IconTrain } from '@tabler/icons-react';
 
-// A tiny rail network: black lines with one high-speed line.
-const network = `
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <g stroke="#e9ecef" stroke-width="22">
-      <path d="M96 150 L196 190 L256 262 L226 372 L150 420"/>
-      <path d="M256 262 L372 300 L428 396"/>
-      <path d="M196 190 L300 96"/>
-    </g>
-    <path d="M92 330 L168 296 L256 262 L334 178 L420 130" stroke="#ff922b" stroke-width="36"/>
-  </g>
-  <circle cx="256" cy="262" r="40" fill="#141517" stroke="#e9ecef" stroke-width="18"/>`;
+const GREEN = '#006E5C'; // token-ok: the icon background shared with Statle
 
-const icon = (radius, scale = 1) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
-  `<rect width="512" height="512" rx="${radius}" fill="#141517"/>` +
-  `<g transform="translate(256 256) scale(${scale}) translate(-256 -256)">${network}</g></svg>`;
+const train = (colour, size) =>
+  renderToStaticMarkup(
+    createElement(IconTrain, { size, stroke: 2, color: colour }),
+  );
 
-const social = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#141517"/>
-  <g transform="translate(90 75) scale(0.94)">${network}</g>
-  <g font-family="system-ui, 'Segoe UI', sans-serif" fill="#f1f3f5">
-    <text x="620" y="300" font-size="112" font-weight="700">TRAINLE</text>
-    <text x="624" y="372" font-size="34" fill="#adb5bd">Guess the country</text>
-    <text x="624" y="418" font-size="34" fill="#adb5bd">from its railways</text>
-  </g>
-</svg>`;
+const page = (body, background = 'transparent') =>
+  `<style>body{margin:0;width:100vw;height:100vh;display:flex;flex-direction:column;` +
+  `align-items:center;justify-content:center;background:${background};color:white;` +
+  `font:700 10px 'Segoe UI',system-ui,sans-serif;white-space:nowrap}</style>${body}`;
 
-writeFileSync('public/favicon.svg', icon(96).replace(/\n\s*/g, ''));
+/** The big square icon: train, name and, when there is room, the tagline. */
+const badge = (width, tagline) =>
+  page(
+    train('white', width * 0.42) +
+      `<div style="font-size:${width * 0.22}px;line-height:1">Trainle</div>` +
+      (tagline
+        ? `<div style="font-size:${width * 0.085}px;margin-top:${width * 0.02}px">Guess the country!</div>`
+        : ''),
+    GREEN,
+  );
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL });
-const page = await browser.newPage();
+const tab = await browser.newPage();
 
-async function render(svg, width, height, path) {
-  await page.setViewportSize({ width, height });
-  await page.setContent(
-    `<style>body{margin:0}svg{display:block;width:${width}px;height:${height}px}</style>${svg}`,
-  );
-  await page.screenshot({ path, omitBackground: true });
+async function render(html, width, height, path) {
+  await tab.setViewportSize({ width, height });
+  await tab.setContent(html);
+  const options = path.endsWith('.jpg')
+    ? { path, quality: 85 }
+    : { path, omitBackground: true };
+  return tab.screenshot(options);
 }
 
-await render(icon(96), 192, 192, 'public/icon-192.png');
-await render(icon(96), 512, 512, 'public/icon-512.png');
-await render(icon(0, 0.78), 512, 512, 'public/icon-maskable.png');
-await render(icon(0, 0.9), 180, 180, 'public/apple-touch-icon.png');
-await render(social, 1200, 630, 'public/og-image.png');
+mkdirSync('public/img', { recursive: true });
+await render(
+  page(train('black', 232)),
+  232,
+  232,
+  'public/img/trainle-icon.png',
+);
+await render(
+  page(train('white', 232)),
+  232,
+  232,
+  'public/img/trainle-icon-darkmode.png',
+);
+
+const small = (size) => page(train('white', size * 0.86), GREEN);
+await render(small(16), 16, 16, 'public/favicon-16x16.png');
+const png32 = await render(small(32), 32, 32, 'public/favicon-32x32.png');
+await render(small(48), 48, 48, 'public/favicon-48x48.png');
+await render(small(180), 180, 180, 'public/apple-touch-icon.png');
+await render(badge(192, false), 192, 192, 'public/android-chrome-192x192.png');
+await render(badge(512, true), 512, 512, 'public/android-chrome-512x512.png');
+await render(badge(341, true), 341, 341, 'public/img/og-image-small.jpg');
+await render(badge(600, true), 1200, 630, 'public/img/og-image.png');
 await browser.close();
+
+// An .ico file holding the 32 px PNG.
+const header = Buffer.alloc(22);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(1, 4);
+header.writeUInt8(32, 6);
+header.writeUInt8(32, 7);
+header.writeUInt16LE(1, 10);
+header.writeUInt16LE(32, 12);
+header.writeUInt32LE(png32.length, 14);
+header.writeUInt32LE(22, 18);
+writeFileSync('public/favicon.ico', Buffer.concat([header, png32]));

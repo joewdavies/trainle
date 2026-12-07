@@ -1,7 +1,21 @@
-import { render } from 'preact';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { GameProviders } from '@joewdavies/minigame-kit';
+import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
-import './styles.css';
+import { game, history } from './game';
+import { translations } from './i18n';
+import { migrate } from './lib/migrate';
+import './tokens.css';
+import './app.css';
 
-const root = document.getElementById('root')!;
-root.textContent = '';
-render(<App />, root);
+migrate(history);
+registerSW({ immediate: true });
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <GameProviders config={game} translations={translations}>
+      <App />
+    </GameProviders>
+  </StrictMode>,
+);
