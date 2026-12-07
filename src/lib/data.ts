@@ -15,8 +15,26 @@ export const loadGuessCountries = () =>
   getJson<GuessCountry[]>('all-countries.json');
 
 /** The hash in the URL lets the service worker cache files for good. */
-export const loadCountry = (entry: IndexEntry) =>
-  getJson<CountryData>(`countries/${entry.iso3}.json?v=${entry.hash}`);
+export async function loadCountry(entry: IndexEntry): Promise<CountryData> {
+  const path = `countries/${entry.iso3}.json?v=${entry.hash}`;
+  const data = await getJson<CountryData>(path);
+  void keepOffline(base + path);
+  return data;
+}
+
+/**
+ * On a first visit the service worker is not yet in charge when the map is
+ * fetched, so store it directly for offline play.
+ */
+async function keepOffline(url: string): Promise<void> {
+  try {
+    if (!('serviceWorker' in navigator) || !('caches' in window)) return;
+    const cache = await caches.open('trainle-countries');
+    if (!(await cache.match(url))) await cache.add(url);
+  } catch {
+    // Offline play is a bonus.
+  }
+}
 
 /** Undo the pipeline's delta encoding: lines of [lon, lat]. */
 export function decodeLines(

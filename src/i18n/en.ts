@@ -6,7 +6,7 @@ export const en = {
   about: 'About',
   howTo: 'How to play',
   statistics: 'Statistics',
-  switchLanguage: 'Cambiar a español',
+  switchLanguage: 'ES: cambiar a español',
   toggleTheme: 'Toggle dark mode',
   close: 'Close',
   daily: 'Daily',

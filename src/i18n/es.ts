@@ -8,7 +8,7 @@ export const es: Strings = {
   about: 'Acerca de',
   howTo: 'Cómo jugar',
   statistics: 'Estadísticas',
-  switchLanguage: 'Switch to English',
+  switchLanguage: 'EN: switch to English',
   toggleTheme: 'Cambiar modo oscuro',
   close: 'Cerrar',
   daily: 'Diario',

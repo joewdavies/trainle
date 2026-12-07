@@ -151,7 +151,7 @@ test('tapping a suggestion then Guess works one-handed', async ({ page }) => {
 
 test('the language and theme choices are remembered', async ({ page }) => {
   await openGame(page);
-  await page.getByRole('button', { name: 'Cambiar a español' }).click();
+  await page.getByRole('button', { name: 'cambiar a español' }).click();
   await page.getByRole('button', { name: 'Cambiar modo oscuro' }).click();
   await page.reload();
   await expect(page.getByRole('combobox', { name: 'País' })).toBeVisible();
@@ -163,10 +163,11 @@ test('the map zooms and resets', async ({ page }) => {
   await openGame(page);
   const canvas = page.locator('canvas');
   const before = await canvas.screenshot();
+  const unchanged = async () => (await canvas.screenshot()).equals(before);
   await page.getByRole('button', { name: 'Zoom in' }).click();
-  expect((await canvas.screenshot()).equals(before)).toBe(false);
+  await expect.poll(unchanged).toBe(false);
   await page.getByRole('button', { name: 'Reset view' }).click();
-  expect((await canvas.screenshot()).equals(before)).toBe(true);
+  await expect.poll(unchanged).toBe(true);
 });
 
 test('the guess controls fit on the first screen', async ({ page }) => {
