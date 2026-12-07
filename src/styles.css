@@ -467,6 +467,10 @@ dialog {
   color: var(--text);
 }
 
+dialog ol:not(.distribution) {
+  text-align: left;
+}
+
 dialog::backdrop {
   background: rgb(0 0 0 / 55%);
 }

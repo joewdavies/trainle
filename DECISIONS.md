@@ -20,9 +20,13 @@ Non-obvious choices, and why.
 - **Ways are assigned to countries** by testing both ends and the middle, and
   split only when those disagree. Points just offshore snap to the nearest
   country within about 5 km.
+- **Ways are chained before collapsing tracks**, and short overlaps are kept.
+  OpenStreetMap splits lines at every bridge; handling ways one by one left
+  hundreds of small breaks, which the clean-up then turned into long gaps.
 - **Simplification** is per merged line with fixed endpoints, which keeps the
-  network connected. Tiny dead-end stubs and specks are removed. A file over the
-  size budget is coarsened until it fits.
+  network connected. Short spurs off junctions and specks are removed, and the
+  build fails if that removes more than 15 % of any network (`report.md`,
+  "Drawn"). A file over the size budget is coarsened until it fits.
 - **Which territory is drawn:** the mainland, plus territory with rail within
   500 km of it or holding 10 % of the network, plus islands within 120 km. So
   Alaska and Kaliningrad are left off the maps, because including them would

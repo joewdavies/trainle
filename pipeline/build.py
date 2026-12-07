@@ -33,6 +33,8 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "public" / "data"
 SIZE_BUDGET = 100_000  # bytes, gzipped
 SNAP_METRES = 150.0
+# Tidying must not eat the network: a build fails below this share.
+MIN_KEPT = 0.85
 
 
 # ---------------------------------------------------------------- geometry ---
@@ -103,18 +105,22 @@ def merge_lines(pieces: list[np.ndarray]) -> list[np.ndarray]:
 
 
 def drop_stubs(groups: list[list[np.ndarray]], minimum: float) -> list[list[np.ndarray]]:
-    """Remove very short lines with a loose end: noise at map scale."""
+    """Remove very short spurs hanging off a junction: noise at map scale."""
     degree: dict[tuple, int] = {}
     for group in groups:
         for line in group:
             for end in (tuple(line[0]), tuple(line[-1])):
                 degree[end] = degree.get(end, 0) + 1
+
+    def is_spur(line: np.ndarray) -> bool:
+        ends = sorted((degree[tuple(line[0])], degree[tuple(line[-1])]))
+        return ends[0] == 1 and ends[1] >= 3
+
     return [
         [
             line
             for line in group
-            if np.hypot(*np.diff(line, axis=0).T).sum() >= minimum
-            or (degree[tuple(line[0])] > 1 and degree[tuple(line[-1])] > 1)
+            if np.hypot(*np.diff(line, axis=0).T).sum() >= minimum or not is_spur(line)
         ]
         for group in groups
     ]
@@ -138,6 +144,10 @@ def drop_specks(groups: list[list[np.ndarray]], minimum: float) -> list[list[np.
         key = root(tuple(line[0]))
         size[key] = size.get(key, 0.0) + float(np.hypot(*np.diff(line, axis=0).T).sum())
     return [[line for line in group if size[root(tuple(line[0]))] >= minimum] for group in groups]
+
+
+def total_length(groups: list[list[np.ndarray]]) -> float:
+    return sum(float(np.hypot(*np.diff(line, axis=0).T).sum()) for group in groups for line in group)
 
 
 def simplify(lines: list[np.ndarray], tolerance: float) -> list[np.ndarray]:
@@ -400,7 +410,8 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     for _ in range(8):
         tolerance = extent / config["rail_detail"] * detail
         scale = int(round(3 * 111_000 / tolerance))
-        trimmed = drop_specks(drop_stubs(groups, tolerance * 2), tolerance * 12)
+        trimmed = drop_specks(drop_stubs(groups, tolerance * 2), tolerance * 6)
+        kept_share = total_length(trimmed) / total_length(groups)
         rail, highspeed = (simplify(group, tolerance) for group in trimmed)
         coarse = context_tolerance * detail
         border = clip_lines([frame.boundary], window, coarse, coarse * 4)
@@ -445,6 +456,7 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
         "gzip": size,
         "km": km,
         "highSpeedKm": fast_km,
+        "kept": kept_share,
         "population": country.population,
         "name": display_names(country, config)["en"],
         "fips": country.fips,
@@ -496,7 +508,7 @@ def write_report(built: dict, levels: dict, config: dict, skipped: list) -> None
             f"| {code} | {item['name']} | {item['km']:,.0f} | "
             f"{'–' if reference is None else f'{reference:,.0f}'} | "
             f"{'–' if deviation is None else f'{deviation:+.0%}'} | {item['highSpeedKm']:,.0f} | "
-            f"{levels[code]} | {item['gzip'] / 1000:.1f} | {flag} |"
+            f"{levels[code]} | {item['kept']:.0%} | {item['gzip'] / 1000:.1f} | {flag} |"
         )
     sizes = [item["gzip"] for item in built.values()]
     counts = {level: sum(1 for v in levels.values() if v == level) for level in (1, 2, 3)}
@@ -514,9 +526,10 @@ def write_report(built: dict, levels: dict, config: dict, skipped: list) -> None
         "",
         "Lengths are route kilometres after collapsing parallel tracks. Reference figures are the",
         "CIA World Factbook “Railways” totals, from the factbook.json mirror.",
+        "“Drawn” is the share of the network left after removing spurs and specks.",
         "",
-        "| ISO3 | Country | km | Factbook km | Difference | High-speed km | Difficulty | KB gz | Note |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| ISO3 | Country | km | Factbook km | Difference | High-speed km | Difficulty | Drawn | KB gz | Note |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
         *rows,
         "",
         "## Left out",
@@ -609,6 +622,10 @@ def main() -> int:
     too_big = [c for c, item in built.items() if item["gzip"] > SIZE_BUDGET]
     if too_big:
         print(f"over the size budget: {', '.join(too_big)}", file=sys.stderr)
+        return 1
+    gutted = [c for c, item in built.items() if item["kept"] < MIN_KEPT]
+    if gutted:
+        print(f"too much of the network removed: {', '.join(gutted)}", file=sys.stderr)
         return 1
     return 0
 

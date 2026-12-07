@@ -8,7 +8,7 @@ import re
 
 import numpy as np
 import shapely
-from shapely.geometry import box
+from shapely.geometry import LineString, MultiLineString, box
 from shapely.strtree import STRtree
 
 from geodata import CACHE, Country
@@ -128,13 +128,31 @@ def split_by_country(countries: dict[str, Country], refresh: bool = False):
     return result
 
 
-def collapse_tracks(ways, spacing: float = 30.0, cell: float = 40.0):
+def join_ways(ways):
+    """Chain ways that share end points.
+
+    OpenStreetMap splits lines at every bridge and crossing. Collapsing tracks
+    way by way would leave a small break at many of those joints.
+    """
+    joined = []
+    for high_speed in (False, True):
+        lines = [LineString(c) for c, h in ways if h == high_speed]
+        if not lines:
+            continue
+        merged = shapely.line_merge(MultiLineString(lines))
+        parts = getattr(merged, "geoms", [merged])
+        joined.extend((np.asarray(part.coords), high_speed) for part in parts)
+    return joined
+
+
+def collapse_tracks(ways, spacing: float = 30.0, cell: float = 40.0, bridge: float = 250.0):
     """Reduce parallel tracks to one line each, so lengths are route lengths.
 
     ways: [(coords in metres, high_speed)]. High-speed and long ways claim space
     first; later ways keep only the stretches that are not already covered.
     Returns (lines, high_speed_lines, km, high_speed_km).
     """
+    ways = join_ways(ways)
     lengths = [float(np.hypot(*np.diff(c, axis=0).T).sum()) for c, _ in ways]
     order = sorted(range(len(ways)), key=lambda i: (not ways[i][1], -lengths[i]))
     covered: set[int] = set()
@@ -158,6 +176,18 @@ def collapse_tracks(ways, spacing: float = 30.0, cell: float = 40.0):
         keys = (cells[:, 0] * 10_000_000 + cells[:, 1]).tolist()
         free = [key not in covered for key in keys]
         step = total / (count - 1)
+
+        # A line that is new elsewhere keeps short overlaps (junctions,
+        # crossings), so that it stays in one piece.
+        if any(free):
+            low = None
+            for j in range(count + 1):
+                if j < count and not free[j]:
+                    low = j if low is None else low
+                elif low is not None:
+                    if (j - low) * step <= bridge:
+                        free[low:j] = [True] * (j - low)
+                    low = None
 
         start = None
         for j in range(count + 1):
