@@ -1,0 +1,20 @@
+# Every main-line railway way on the planet, from QLever's OSM endpoint.
+# Filtering by usage/disused/speed happens in build.py so it can be changed
+# without downloading again.
+PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX osm: <https://www.openstreetmap.org/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+SELECT ?hs ?maxspeed ?usage ?disused ?abandoned ?preserved ?wkt WHERE {
+  VALUES ?railway { "rail" "narrow_gauge" }
+  ?way osmkey:railway ?railway .
+  ?way rdf:type osm:way .
+  ?way geo:hasGeometry/geo:asWKT ?wkt .
+  MINUS { ?way osmkey:service ?service }
+  OPTIONAL { ?way osmkey:highspeed ?hs }
+  OPTIONAL { ?way osmkey:maxspeed ?maxspeed }
+  OPTIONAL { ?way osmkey:usage ?usage }
+  OPTIONAL { ?way osmkey:disused ?disused }
+  OPTIONAL { ?way osmkey:abandoned ?abandoned }
+  OPTIONAL { ?way <https://www.openstreetmap.org/wiki/Key:railway:preserved> ?preserved }
+}

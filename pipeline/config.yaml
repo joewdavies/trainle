@@ -1,0 +1,71 @@
+min_km: 300 # route km needed to be eligible
+cities_per_country: 6 # largest cities shown besides the capital
+rail_detail: 1500 # simplification tolerance = network extent / this
+
+# Which polygons are drawn with a country.
+frame_max_gap_km: 500 # territory with rail this close to the mainland is kept
+frame_min_share: 0.1 # ... or holding at least this share of the network
+frame_island_gap_km: 120 # islands without rail this close are outlined too
+
+# Force in or out regardless of the length rule.
+include: []
+exclude: {} # ISO3: reason
+
+# Manual difficulty (1 easy, 2 medium, 3 hard).
+difficulty:
+  AUS: 1
+  CHE: 1
+  ESP: 1
+  FRA: 1
+  GBR: 1
+  IND: 1
+  ITA: 1
+  JPN: 1
+  RUS: 1
+  USA: 1
+
+capitals:
+  BOL: La Paz
+  CIV: Abidjan
+  LKA: Colombo
+  NLD: Amsterdam
+  TZA: Dodoma
+  ZAF: Pretoria
+
+# Display names where Natural Earth's are long or dated.
+names:
+  CHN: { en: China, es: China }
+  USA: { en: United States, es: Estados Unidos }
+  COD: { en: DR Congo, es: RD del Congo }
+  COG: { en: Republic of the Congo, es: República del Congo }
+  CZE: { en: Czechia, es: Chequia }
+  TUR: { en: Turkey, es: Turquía }
+
+# Extra spellings accepted when guessing.
+aliases:
+  ARE: [UAE, Emirates, Emiratos]
+  BIH: [Bosnia, Herzegovina]
+  CIV: [Ivory Coast, Costa de Marfil, "Cote d'Ivoire"]
+  COD: [DRC, Democratic Republic of the Congo, Congo Kinshasa, Zaire]
+  COG: [Congo, Congo Brazzaville]
+  CPV: [Cabo Verde]
+  CZE: [Czech Republic, República Checa]
+  DEU: [Deutschland]
+  ESP: [España]
+  GBR: [UK, U.K., Great Britain, Britain, England, Scotland, Wales, Reino Unido, Gran Bretaña, Inglaterra]
+  IRN: [Persia]
+  KOR: [South Korea, Corea del Sur, Korea]
+  LAO: [Laos]
+  MKD: [North Macedonia, Macedonia]
+  MMR: [Burma, Birmania]
+  NLD: [Holland, Holanda]
+  PRK: [North Korea, Corea del Norte]
+  RUS: [Russian Federation]
+  SWZ: [Swaziland, Eswatini]
+  TLS: [East Timor, Timor-Leste]
+  TUR: [Türkiye, Turkiye]
+  USA: [USA, US, U.S., U.S.A., America, EEUU, EE UU]
+  VAT: [Vatican, Holy See]
+
+# Explanations for Factbook differences above 40 % (shown in report.md).
+deviation_notes: {}
