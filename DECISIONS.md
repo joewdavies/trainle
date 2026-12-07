@@ -90,5 +90,9 @@ Non-obvious choices, and why.
 - **No analytics**, although Statle uses GoatCounter.
 - **Browser tests** run the iPhone viewport on WebKit (Safari's engine) in CI.
   Locally everything runs on Chromium unless `PW_WEBKIT=1` is set.
+- **The data workflow does not work yet:** QLever refuses GitHub's runners, and
+  this was not worked around. The way to fix it is to read Geofabrik extracts
+  with osmium in `data.yml`.
+- **No data preload:** Safari ignored it and downloaded the files twice.
 - **npm**, matching Statle. CI uses the current Node LTS.
 - **Licence:** Apache 2.0 with NOTICE, as Statle; data under its own terms.

@@ -72,6 +72,9 @@ Settings, exclusions, difficulty overrides and aliases are in
 `pipeline/config.yaml`; the end-of-game facts are in `pipeline/facts.yaml`.
 Check [`pipeline/report.md`](pipeline/report.md) afterwards.
 
+> **Rebuild locally for now.** QLever answered 403 to GitHub's runners (December
+> 2026), so the workflow below stops at the download.
+
 The **Rebuild map data** workflow does the same on GitHub and opens a pull
 request. It needs _Settings → Actions → General → Allow GitHub Actions to create
 and approve pull requests_. Untick **Open a pull request** for a dry run that
