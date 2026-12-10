@@ -16,6 +16,7 @@ import {
   getCountryName,
   GuessList,
   Header,
+  MoreDailyGames,
   ResultShare,
   StatsModal,
   todayKeyLocal,
@@ -162,6 +163,7 @@ function Game({ day, answer, data, places }: Puzzle) {
             </div>
           </GameResultSection>
           <Factsheet data={data} />
+          <MoreDailyGames />
         </>
       ) : (
         <ClueCard
