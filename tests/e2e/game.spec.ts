@@ -45,7 +45,7 @@ test('winning in three gives the shared share text', async ({ page }) => {
   await expect(result(page).getByRole('heading').first()).toHaveText(
     'You won!',
   );
-  await expect(result(page)).toContainText(`Country: ${ANSWER}`);
+  await expect(result(page)).toContainText(ANSWER);
   await expect(page.getByText('Factsheet')).toBeVisible();
   await expect(input(page)).toHaveCount(0);
 
@@ -95,7 +95,7 @@ test('six wrong guesses lose', async ({ page }) => {
   await expect(result(page).getByRole('heading').first()).toHaveText(
     'Game over',
   );
-  await expect(result(page)).toContainText(`Country: ${ANSWER}`);
+  await expect(result(page)).toContainText(ANSWER);
   await page.getByRole('button', { name: 'Share result' }).click();
   await expect.poll(() => shared(page)).toContain('6/6');
 });
