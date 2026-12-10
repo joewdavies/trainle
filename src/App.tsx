@@ -28,6 +28,7 @@ import { Factsheet } from './components/Factsheet';
 import { Help } from './components/Help';
 import { MAX_GUESSES } from './constants';
 import { history } from './game';
+import { useGameEvents } from './lib/analytics';
 import { puzzleNumber } from './lib/daily';
 import { loadCountry, loadGuessCountries, loadIndex } from './lib/data';
 import {
@@ -116,6 +117,7 @@ function Game({ day, answer, data, places }: Puzzle) {
     finishReveal,
     resultRef,
   } = useDailyGame({ answer, history, day });
+  useGameEvents(gameStatus, guessCount);
 
   const slots = guesses.map((name) => {
     const country = countryNamed(name);

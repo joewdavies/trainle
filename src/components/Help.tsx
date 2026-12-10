@@ -68,7 +68,9 @@ function About() {
         {t('Borders shown do not imply any position on disputed territories.')}
       </Text>
       <Text size="sm">
-        {t('No accounts, ads or tracking. Your results stay in this browser.')}
+        {t(
+          'This site uses GoatCounter, a privacy-friendly analytics tool. It does not use cookies or collect personal data. It only collects anonymised usage statistics to understand overall traffic patterns. Your results stay in this browser.',
+        )}
       </Text>
     </>
   );

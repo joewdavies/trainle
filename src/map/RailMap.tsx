@@ -12,7 +12,7 @@ import { clampView, HOME, zoomAt, type View } from './view';
 
 const LAYER_NAMES: Record<MapLayer, string> = {
   rail: 'railway lines',
-  water: 'coastline and large lakes or rivers',
+  water: 'lakes and rivers',
   cities: 'major cities',
   capital: 'the capital',
   border: 'the border',

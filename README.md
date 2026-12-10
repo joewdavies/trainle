@@ -15,13 +15,14 @@ on the same [minigame kit](https://github.com/joewdavies/minigame-kit).
 1. You see only the country's railways. Thick orange lines are high-speed.
 2. Guess a country.
 3. A wrong guess shows the distance, direction and proximity to the answer, and
-   adds a layer to the map: coastline and large lakes, then major cities, the
-   capital, the border and finally the neighbouring countries.
+   adds a layer to the map: major cities, then the capital, the coastline and
+   large lakes, the border and finally the neighbouring countries.
 4. The network is always fitted to the frame, so its size gives nothing away.
 
 Screens, controls, statistics and the shared result are the kit's, so they work
 as in Statle. Everything is stored in your browser: there are no accounts, ads
-or trackers.
+or cookies. [GoatCounter](https://www.goatcounter.com/) counts visits and
+wins anonymously.
 
 ## Run locally
 

@@ -398,25 +398,26 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     radius_km = float(np.hypot(*(corners_xy - centre_xy).T).max()) / 1000
 
     # Context layers.
-    own_coast_zone = frame.buffer(15_000)
-
     def world_features(source: Nearby) -> list:
         return [
             projector.geometry(source.geometries[i])
             for i in source.indices(centre_lon, centre_lat, radius_km)
         ]
 
-    coast = world_features(world.coast)
+    # The water clue is lakes and rivers only: a coastline traces most of a
+    # coastal country's outline and would give it away on the second clue.
     lakes = world_features(world.lakes)
-    has_coast = any(own_coast_zone.intersects(line) for line in coast)
-    rivers = [] if has_coast else world_features(world.rivers)
-    if not has_coast:
-        # A landlocked country with next to no water gets the smaller features.
-        view = box(*low, *high)
-        shown_water = sum(g.intersection(view).length for g in [*rivers, *(l.boundary for l in lakes)])
-        if shown_water < extent * 0.3:
-            lakes = world_features(world.small_lakes)
-            rivers = world_features(world.small_rivers)
+    rivers = world_features(world.rivers)
+    # A country with next to no water gets the smaller features.
+    view = box(*low, *high)
+    shown_water = sum(g.intersection(view).length for g in [*rivers, *(l.boundary for l in lakes)])
+    if shown_water < extent * 0.3:
+        lakes = world_features(world.small_lakes)
+        rivers = world_features(world.small_rivers)
+    # Where there is still next to none (islands, deserts), the coast is all
+    # the water there is, so the clue would otherwise add nothing.
+    shown_water = sum(g.intersection(view).length for g in [*rivers, *(l.boundary for l in lakes)])
+    coast = world_features(world.coast) if shown_water < extent * 0.1 else []
     outlines = [
         projector.geometry(world.outlines.geometries[i])
         for i in world.outlines.indices(centre_lon, centre_lat, radius_km)

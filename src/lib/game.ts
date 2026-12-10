@@ -1,8 +1,8 @@
 export const MAP_LAYERS = [
   'rail',
-  'water',
   'cities',
   'capital',
+  'water',
   'border',
   'neighbours',
 ] as const;

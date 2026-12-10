@@ -37,8 +37,9 @@ Non-obvious choices, and why.
   boundaries are Natural Earth's default (de facto) view. Northern Cyprus and
   Somaliland are merged into Cyprus and Somalia.
 - **Lakes and rivers.** Landlocked countries also get major rivers in the water
-  layer, and smaller ones where there is next to no water, or their second clue
-  would be empty.
+  layer, and smaller ones where there is next to no water, or their fourth clue
+  would be empty. Water comes after the cities and capital because a coastline
+  traces most of a coastal country's outline and gave it away on guess two.
 - **Neighbours** are every other country outline near the frame, so islands such
   as Japan still get something. New Zealand has none, and the map says so.
 - **Difficulty** score: 0.5 population + 0.3 route length + 0.2 high-speed length
@@ -103,7 +104,8 @@ Non-obvious choices, and why.
   transform.
 - **System fonts**, no web fonts. The only third-party requests are Statle's own:
   the flag on a win and the "Buy Me A Coffee" button in Help & About.
-- **No analytics**, although Statle uses GoatCounter.
+- **Analytics** are GoatCounter, as in Statle: page views and a won or failed
+  event, with no cookies or personal data. Help & About says so.
 - **A service worker** keeps the day's game playable offline, which Statle does
   not do. It has no visible part.
 - **Browser tests** run the iPhone viewport on WebKit (Safari's engine) in CI.
