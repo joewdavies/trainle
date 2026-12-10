@@ -34,6 +34,9 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [moved, setMoved] = useState(false);
+  // Shown when one finger drags on the map: that scrolls the page instead.
+  const [hint, setHint] = useState(false);
+  const hintTimer = useRef<number>(0);
   const view = useRef<View>(HOME);
   const paint = useRef<() => void>(() => {});
   // A clue added while playing draws the eye, as Statle's clues do.
@@ -168,7 +171,15 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     paint.current();
   };
 
-  // Drag to pan, two fingers to pinch.
+  // A mouse or pen drags to pan. On a touch screen one finger scrolls the page
+  // past the map, and two fingers pan and pinch it (as in Google Maps embeds),
+  // so the map never traps a swipe.
+  const showHint = () => {
+    setHint(true);
+    window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setHint(false), 1800);
+  };
+  useEffect(() => () => window.clearTimeout(hintTimer.current), []);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const position = (event: { clientX: number; clientY: number }) => {
     const rect = canvas.current!.getBoundingClientRect();
@@ -186,6 +197,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     pointers.current.set(event.pointerId, next);
     const current = view.current;
     if (!other) {
+      if (event.pointerType === 'touch') return;
       apply({
         k: current.k,
         x: current.x + next.x - previous.x,
@@ -209,6 +221,14 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     });
   };
   const onPointerUp = (event: React.PointerEvent) => {
+    // A single finger that moved was scrolling the page: say how to pan.
+    if (
+      event.type === 'pointercancel' &&
+      event.pointerType === 'touch' &&
+      pointers.current.size === 1
+    ) {
+      showHint();
+    }
     pointers.current.delete(event.pointerId);
   };
 
@@ -221,7 +241,15 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       apply(zoomAt(view.current, Math.exp(-event.deltaY / 400), x, y));
     };
     element.addEventListener('wheel', onWheel, { passive: false });
-    return () => element.removeEventListener('wheel', onWheel);
+    // Two fingers belong to the map, so the page must not scroll or zoom.
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length >= 2 && event.cancelable) event.preventDefault();
+    };
+    element.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      element.removeEventListener('wheel', onWheel);
+      element.removeEventListener('touchmove', onTouchMove);
+    };
   }, [size.width, size.height, scene]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -298,6 +326,12 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
             <span className="key-capital">{t('Capital')}</span>
           )}
         </Text>
+        <div
+          className={hint ? 'rail-map-hint rail-map-hint-on' : 'rail-map-hint'}
+          aria-hidden="true"
+        >
+          {t('Use two fingers to move the map')}
+        </div>
         <ActionIcon.Group orientation="vertical" className="rail-map-buttons">
           {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
           {button('Zoom out', <IconMinus stroke={1.5} />, () => zoom(1 / 1.6))}

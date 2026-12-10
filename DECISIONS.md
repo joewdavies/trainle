@@ -33,6 +33,12 @@ Non-obvious choices, and why.
   shrink the rest and give the answer away. Their rail still counts in the length.
 - **Excluded although over 300 km:** Dominican Republic, Ecuador, Liberia,
   Philippines and Venezuela have no recognisable network.
+- **Map gestures on touch screens:** one finger scrolls the page past the map and
+  two fingers pan and pinch it, with a short "Use two fingers to move the map"
+  hint when a single finger drags. This is the cooperative-gesture pattern of
+  Google Maps embeds and Mapbox, so the map, which fills half the screen, never
+  traps a swipe. A mouse still drags to pan, and the zoom buttons and keyboard
+  keys work as before.
 - **Boundaries** are Natural Earth's German point of view
   (`ne_10m_admin_0_countries_deu`), the same as every game in the family (kit
   issue #8): Crimea is in Ukraine and Western Sahara is apart from Morocco. The

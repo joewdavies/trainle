@@ -277,3 +277,34 @@ test('the result points to the other games, with their state', async ({
     others.getByRole('link', { name: /Peakle/ }),
   ).toHaveAccessibleName('Play: Peakle');
 });
+
+test('on a touch screen one finger scrolls the page and two move the map', async ({
+  page,
+  browserName,
+  hasTouch,
+}) => {
+  test.skip(browserName !== 'chromium' || !hasTouch, 'needs Chromium touch');
+  await openGame(page);
+  const box = (await map(page).boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const session = await page.context().newCDPSession(page);
+  const touch = (type: string, at: number[]) =>
+    session.send('Input.dispatchTouchEvent', {
+      type: type as 'touchStart',
+      touchPoints: at.map((dx, id) => ({ x: x + dx, y, id })),
+    });
+  const reset = page.getByRole('button', { name: 'Reset view' });
+
+  // One finger leaves the map where it is.
+  await touch('touchStart', [-20]);
+  await touch('touchMove', [-60]);
+  await touch('touchEnd', []);
+  await expect(reset).toBeHidden();
+
+  // Two fingers pinch it.
+  await touch('touchStart', [-20]);
+  await touch('touchStart', [-20, 20]);
+  await touch('touchMove', [-60, 60]);
+  await touch('touchEnd', []);
+  await expect(reset).toBeVisible();
+});

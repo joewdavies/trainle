@@ -71,6 +71,12 @@ const rows: Row[] = [
     'Aucun autre pays à proximité',
     'Kein anderes Land in der Nähe',
   ],
+  [
+    'Use two fingers to move the map',
+    'Usa dos dedos para mover el mapa',
+    'Utilisez deux doigts pour déplacer la carte',
+    'Bewege die Karte mit zwei Fingern',
+  ],
   ['Zoom in', 'Acercar', 'Zoom avant', 'Vergrößern'],
   ['Zoom out', 'Alejar', 'Zoom arrière', 'Verkleinern'],
   [
