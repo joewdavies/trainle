@@ -83,13 +83,13 @@ Status: **open** until the work lands, then **done** or **deferred** (with why).
 
 ## Accessibility, page, extras
 
-| Area        | Statle                                          | Trainle                                         | Fix                                                         | Status                |
-| ----------- | ----------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------- | --------------------- |
-| Picker role | Text box with a list (Mantine)                  | `combobox`                                      | Kit picker                                                  | done                  |
-| Result      | Heading with `role="status"`; labelled section  | Focus moves to the heading                      | Kit                                                         | done                  |
-| Page title  | `Statle — Guess today's country!`               | `Trainle — guess the country from its railways` | Statle's pattern                                            | done                  |
-| Meta, icons | Full Open Graph, Twitter, JSON-LD, PNG favicons | Partial                                         | Statle's set                                                | done                  |
-| Analytics   | GoatCounter                                     | `trainle.goatcounter.com`                       | Statle's pattern                                            | done                  |
-| Support     | "Buy Me A Coffee" in Help & About               | None                                            | Kit                                                         | done                  |
-| Offline     | Manifest only                                   | Service worker                                  | Keep: not visible, and in Trainle's brief                   | done                  |
-| Practice    | None                                            | Practice mode                                   | Remove entirely                                             | done                  |
+| Area        | Statle                                          | Trainle                                         | Fix                                       | Status |
+| ----------- | ----------------------------------------------- | ----------------------------------------------- | ----------------------------------------- | ------ |
+| Picker role | Text box with a list (Mantine)                  | `combobox`                                      | Kit picker                                | done   |
+| Result      | Heading with `role="status"`; labelled section  | Focus moves to the heading                      | Kit                                       | done   |
+| Page title  | `Statle — Guess today's country!`               | `Trainle — guess the country from its railways` | Statle's pattern                          | done   |
+| Meta, icons | Full Open Graph, Twitter, JSON-LD, PNG favicons | Partial                                         | Statle's set                              | done   |
+| Analytics   | GoatCounter                                     | `trainle.goatcounter.com`                       | Statle's pattern                          | done   |
+| Support     | "Buy Me A Coffee" in Help & About               | None                                            | Kit                                       | done   |
+| Offline     | Manifest only                                   | Service worker                                  | Keep: not visible, and in Trainle's brief | done   |
+| Practice    | None                                            | Practice mode                                   | Remove entirely                           | done   |

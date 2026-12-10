@@ -1,7 +1,9 @@
 import { GameStatus } from '@joewdavies/minigame-kit';
 import { useEffect, useRef } from 'react';
 
-type GoatCounter = { count?: (options: { path: string; event: boolean }) => void };
+type GoatCounter = {
+  count?: (options: { path: string; event: boolean }) => void;
+};
 
 /** A GoatCounter event; does nothing where the script is blocked or absent. */
 export function sendGoatEvent(path: string) {

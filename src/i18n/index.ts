@@ -58,12 +58,7 @@ const rows: Row[] = [
     'Bahnkarte des gesuchten Landes. Zu sehen:',
   ],
   ['railway lines', 'líneas férreas', 'voies ferrées', 'Bahnstrecken'],
-  [
-    'lakes and rivers',
-    'lagos y ríos',
-    'lacs et fleuves',
-    'Seen und Flüsse',
-  ],
+  ['lakes and rivers', 'lagos y ríos', 'lacs et fleuves', 'Seen und Flüsse'],
   ['major cities', 'principales ciudades', 'grandes villes', 'große Städte'],
   ['the capital', 'la capital', 'la capitale', 'die Hauptstadt'],
   ['the border', 'la frontera', 'la frontière', 'die Grenze'],
