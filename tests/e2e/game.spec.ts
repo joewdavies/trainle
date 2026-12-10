@@ -102,7 +102,7 @@ test('six wrong guesses lose', async ({ page }) => {
 
 test('each wrong guess adds the next layer', async ({ page }) => {
   await openGame(page);
-  const order = ['rail', 'cities', 'capital', 'water', 'border', 'neighbours'];
+  const order = ['rail', 'water', 'cities', 'capital', 'border', 'neighbours'];
   for (let i = 0; i < order.length; i++) {
     await expect(map(page)).toHaveAttribute(
       'data-layers',
@@ -121,7 +121,7 @@ test('reloading mid-game resumes it', async ({ page }) => {
 
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).first()).toContainText(WRONG[0]!);
-  await expect(map(page)).toHaveAttribute('data-layers', 'rail cities capital');
+  await expect(map(page)).toHaveAttribute('data-layers', 'rail water cities');
 });
 
 test('a finished game shows its result again, counted once', async ({

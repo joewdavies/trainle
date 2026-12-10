@@ -100,9 +100,9 @@ test.each(index.countries)(
       }).length;
     };
 
-    expect(onScreen(false, 2), 'cities').toBeGreaterThan(0);
-    expect(onScreen(true, 3), 'capital').toBe(1);
-    expect(seen(screen('water'), 4), 'water').toBeGreaterThan(20);
+    expect(seen(screen('water'), 2), 'water').toBeGreaterThan(20);
+    expect(onScreen(false, 3), 'cities').toBeGreaterThan(0);
+    expect(onScreen(true, 4), 'capital').toBe(1);
     expect(seen(screen('border'), 5), 'border').toBeGreaterThan(100);
     if (!ISOLATED.includes(iso3)) {
       expect(seen(extents.neighbours, 6), 'neighbours').toBeGreaterThan(25);

@@ -37,9 +37,10 @@ Non-obvious choices, and why.
   boundaries are Natural Earth's default (de facto) view. Northern Cyprus and
   Somaliland are merged into Cyprus and Somalia.
 - **Lakes and rivers.** Landlocked countries also get major rivers in the water
-  layer, and smaller ones where there is next to no water, or their fourth clue
-  would be empty. Water comes after the cities and capital because a coastline
-  traces most of a coastal country's outline and gave it away on guess two.
+  layer, and smaller ones where there is next to no water, or their second clue
+  would be empty. The water clue leaves out the coastline, which traces most of
+  a coastal country's outline and gave it away on guess two. Only countries with
+  next to no inland water keep it.
 - **Neighbours** are every other country outline near the frame, so islands such
   as Japan still get something. New Zealand has none, and the map says so.
 - **Difficulty** score: 0.5 population + 0.3 route length + 0.2 high-speed length

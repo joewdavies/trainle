@@ -36,7 +36,8 @@
   bottom: 2px;
   left: var(--mantine-spacing-xs);
   display: flex;
-  gap: var(--mantine-spacing-sm);
+  flex-wrap: wrap;
+  gap: 0 var(--mantine-spacing-sm);
   padding: 0 4px;
   border-radius: var(--mantine-radius-sm);
   background: var(--map-bg);
@@ -54,6 +55,27 @@
 
 .rail-map-legend .key-highspeed::before {
   border-top: 3px solid var(--map-highspeed);
+}
+
+.rail-map-legend .key-city::before,
+.rail-map-legend .key-capital::before {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--map-city);
+  margin-right: 5px;
+}
+
+.rail-map-legend .key-capital::before {
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  background: radial-gradient(
+    var(--map-highspeed) 0 25%,
+    var(--map-halo) 25% 45%,
+    var(--map-city) 45%
+  );
 }
 
 .rail-map-frame {

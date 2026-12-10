@@ -43,6 +43,8 @@ const rows: Row[] = [
   ['Railway lines', 'Líneas férreas', 'Lignes ferroviaires', 'Bahnstrecken'],
   ['High-speed', 'Alta velocidad', 'Grande vitesse', 'Hochgeschwindigkeit'],
   ['Railway', 'Ferrocarril', 'Voie ferrée', 'Bahn'],
+  ['City', 'Ciudad', 'Ville', 'Stadt'],
+  ['Capital', 'Capital', 'Capitale', 'Hauptstadt'],
   ['Fact', 'Dato', 'Le saviez-vous', 'Wissenswertes'],
   ['none', 'ninguna', 'aucune', 'keine'],
   [

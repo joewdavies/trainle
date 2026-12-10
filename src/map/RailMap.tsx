@@ -290,6 +290,12 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
           {data.highSpeedKm > 0 && (
             <span className="key-highspeed">{t('High-speed')}</span>
           )}
+          {layers.includes('cities') && (
+            <span className="key-city">{t('City')}</span>
+          )}
+          {layers.includes('capital') && (
+            <span className="key-capital">{t('Capital')}</span>
+          )}
         </Text>
         <ActionIcon.Group orientation="vertical" className="rail-map-buttons">
           {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
