@@ -28,9 +28,10 @@ and the Playwright e2e tests. Run the same locally:
   `src/data.test.ts` (step numbers), `src/lib/game.test.ts` and
   `tests/e2e/game.spec.ts` (`each wrong guess adds the next layer`, `reloading
 mid-game resumes it`).
-- The visual tests (`tests/visual`) and the README screenshots in `docs/` are
-  Linux images and go stale when the clues, legend or result map change.
-  Regenerate them where CI's fonts match.
+- The visual tests (`tests/visual`) and the README screenshots in `docs/` go
+  stale when the clues, legend or result map change. Regenerate the visual
+  tests where CI's fonts match. The README ones can be taken anywhere with
+  `npm run build && npm run screenshots`.
 
 ## Clues
 
