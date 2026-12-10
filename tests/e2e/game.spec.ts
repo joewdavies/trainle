@@ -270,7 +270,10 @@ test('the result points to the other games, with their state', async ({
   const others = page.getByRole('region', { name: 'More daily games' });
   await expect(others).toHaveCount(0);
   await guess(page, ANSWER);
-  await expect(others.getByRole('link')).toHaveAccessibleName(
-    'Done ✓ 2/6: Statle',
-  );
+  await expect(
+    others.getByRole('link', { name: /Statle/ }),
+  ).toHaveAccessibleName('Done ✓: Statle');
+  await expect(
+    others.getByRole('link', { name: /Peakle/ }),
+  ).toHaveAccessibleName('Play: Peakle');
 });

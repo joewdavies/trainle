@@ -21,7 +21,7 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run size && npm run test:e2e && npm run test:visual"
   },
   "dependencies": {
-    "@joewdavies/minigame-kit": "github:joewdavies/minigame-kit#v0.4.0",
+    "@joewdavies/minigame-kit": "github:joewdavies/minigame-kit#v0.4.1",
     "@mantine/core": "^7.17.8",
     "@mantine/hooks": "^7.17.8",
     "@mantine/notifications": "^7.17.8",
