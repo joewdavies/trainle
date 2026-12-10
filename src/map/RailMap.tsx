@@ -8,7 +8,7 @@ import { MAP_FADE_MS as FADE_MS } from '../tokens';
 import { draw, prepare, readColours } from './draw';
 import { homeView, measure, visibleLength } from './frame';
 import { fitProjection } from './projection';
-import { clampView, HOME, zoomAt, type View } from './view';
+import { clampView, HOME, isZoomedIn, zoomAt, type View } from './view';
 
 const LAYER_NAMES: Record<MapLayer, string> = {
   rail: 'railway lines',
@@ -34,9 +34,8 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [moved, setMoved] = useState(false);
-  // Shown when one finger drags on the map: that scrolls the page instead.
-  const [hint, setHint] = useState(false);
-  const hintTimer = useRef<number>(0);
+  // Zoomed in, one finger pans the map; otherwise it scrolls the page.
+  const [zoomed, setZoomed] = useState(false);
   const view = useRef<View>(HOME);
   const paint = useRef<() => void>(() => {});
   // A clue added while playing draws the eye, as Statle's clues do.
@@ -85,6 +84,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     const fresh = framed.current?.map !== scene.map;
     framed.current = scene;
     setMoved(false);
+    setZoomed(false);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (fresh || still) {
       view.current = home;
@@ -161,25 +161,26 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   const apply = (next: View) => {
     view.current = clampView(next, size.width, size.height);
     setMoved(true);
+    setZoomed(isZoomedIn(view.current, home));
     paint.current();
   };
-  const zoom = (factor: number) =>
-    apply(zoomAt(view.current, factor, size.width / 2, size.height / 2));
   const reset = () => {
     view.current = home;
     setMoved(false);
+    setZoomed(false);
     paint.current();
   };
-
-  // A mouse or pen drags to pan. On a touch screen one finger scrolls the page
-  // past the map, and two fingers pan and pinch it (as in Google Maps embeds),
-  // so the map never traps a swipe.
-  const showHint = () => {
-    setHint(true);
-    window.clearTimeout(hintTimer.current);
-    hintTimer.current = window.setTimeout(() => setHint(false), 1800);
+  const zoom = (factor: number) => {
+    const from = view.current;
+    const next = zoomAt(from, factor, size.width / 2, size.height / 2);
+    // Zooming back out stops at the starting view, centred again.
+    if (isZoomedIn(from, home) && !isZoomedIn(next, home)) reset();
+    else apply(next);
   };
-  useEffect(() => () => window.clearTimeout(hintTimer.current), []);
+
+  // A mouse or pen drags to pan. On a touch screen it works like a photo
+  // viewer: one finger scrolls the page until the map is zoomed in, then it
+  // pans the map. Two fingers always pinch.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const position = (event: { clientX: number; clientY: number }) => {
     const rect = canvas.current!.getBoundingClientRect();
@@ -197,7 +198,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     pointers.current.set(event.pointerId, next);
     const current = view.current;
     if (!other) {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' && !isZoomedIn(current, home)) return;
       apply({
         k: current.k,
         x: current.x + next.x - previous.x,
@@ -208,28 +209,23 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     const [, fixed] = other;
     const before = Math.hypot(previous.x - fixed.x, previous.y - fixed.y);
     const after = Math.hypot(next.x - fixed.x, next.y - fixed.y);
-    const zoomed = zoomAt(
+    const pinched = zoomAt(
       current,
       before > 0 ? after / before : 1,
       (next.x + fixed.x) / 2,
       (next.y + fixed.y) / 2,
     );
     apply({
-      k: zoomed.k,
-      x: zoomed.x + (next.x - previous.x) / 2,
-      y: zoomed.y + (next.y - previous.y) / 2,
+      k: pinched.k,
+      x: pinched.x + (next.x - previous.x) / 2,
+      y: pinched.y + (next.y - previous.y) / 2,
     });
   };
   const onPointerUp = (event: React.PointerEvent) => {
-    // A single finger that moved was scrolling the page: say how to pan.
-    if (
-      event.type === 'pointercancel' &&
-      event.pointerType === 'touch' &&
-      pointers.current.size === 1
-    ) {
-      showHint();
-    }
+    const pinching = pointers.current.size === 2;
     pointers.current.delete(event.pointerId);
+    // A pinch that ends zoomed out settles on the starting view.
+    if (pinching && !isZoomedIn(view.current, home)) reset();
   };
 
   useEffect(() => {
@@ -241,16 +237,17 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       apply(zoomAt(view.current, Math.exp(-event.deltaY / 400), x, y));
     };
     element.addEventListener('wheel', onWheel, { passive: false });
-    // Two fingers belong to the map, so the page must not scroll or zoom.
+    // The page must not scroll or zoom while the map has the gesture.
     const onTouchMove = (event: TouchEvent) => {
-      if (event.touches.length >= 2 && event.cancelable) event.preventDefault();
+      const ours = event.touches.length >= 2 || isZoomedIn(view.current, home);
+      if (ours && event.cancelable) event.preventDefault();
     };
     element.addEventListener('touchmove', onTouchMove, { passive: false });
     return () => {
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('touchmove', onTouchMove);
     };
-  }, [size.width, size.height, scene]);
+  }, [size.width, size.height, scene, home.k, home.x, home.y]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const step = 40;
@@ -297,6 +294,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
           role="img"
           aria-label={label}
           tabIndex={0}
+          className={zoomed ? 'rail-map-zoomed' : undefined}
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -326,12 +324,6 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
             <span className="key-capital">{t('Capital')}</span>
           )}
         </Text>
-        <div
-          className={hint ? 'rail-map-hint rail-map-hint-on' : 'rail-map-hint'}
-          aria-hidden="true"
-        >
-          {t('Use two fingers to move the map')}
-        </div>
         <ActionIcon.Group orientation="vertical" className="rail-map-buttons">
           {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
           {button('Zoom out', <IconMinus stroke={1.5} />, () => zoom(1 / 1.6))}

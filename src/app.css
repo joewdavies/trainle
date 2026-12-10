@@ -15,8 +15,12 @@
   width: 100%;
   height: 100%;
   cursor: grab;
-  /* One finger scrolls the page, two move the map (see RailMap). */
+  /* One finger scrolls the page until the map is zoomed in (see RailMap). */
   touch-action: pan-x pan-y;
+}
+
+.rail-map canvas.rail-map-zoomed {
+  touch-action: none;
 }
 
 .rail-map-buttons {
@@ -30,32 +34,6 @@
   top: var(--mantine-spacing-xs);
   left: var(--mantine-spacing-xs);
   pointer-events: none;
-}
-
-.rail-map-hint {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--mantine-spacing-md);
-  text-align: center;
-  font-weight: 600;
-  color: var(--mantine-color-white);
-  background: var(--map-hint-bg);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--map-hint-fade);
-}
-
-.rail-map-hint-on {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rail-map-hint {
-    transition: none;
-  }
 }
 
 .rail-map-legend {

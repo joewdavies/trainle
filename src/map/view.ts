@@ -16,6 +16,11 @@ export function zoomAt(
   return { k, x: px - (px - view.x) * ratio, y: py - (py - view.y) * ratio };
 }
 
+/** Closer than the starting view, beyond what a stray pinch does. */
+export function isZoomedIn(view: View, home: View): boolean {
+  return view.k > home.k * 1.05;
+}
+
 /** Keep at least part of the fitted network on screen. */
 export function clampView(view: View, width: number, height: number): View {
   const clamp = (value: number, size: number) =>

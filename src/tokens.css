@@ -1,7 +1,5 @@
 /* Trainle's own tokens: the colours of its map. */
 :root {
-  --map-hint-fade: 200ms;
-  --map-hint-bg: rgba(0, 0, 0, 0.55);
   --map-bg: var(--mantine-color-gray-0);
   --map-rail: var(--mantine-color-gray-9);
   --map-highspeed: #e8590c;

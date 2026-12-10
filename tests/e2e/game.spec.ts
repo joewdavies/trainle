@@ -278,33 +278,78 @@ test('the result points to the other games, with their state', async ({
   ).toHaveAccessibleName('Play: Peakle');
 });
 
-test('on a touch screen one finger scrolls the page and two move the map', async ({
+test('on a touch screen one finger scrolls the page until the map is zoomed', async ({
   page,
   browserName,
   hasTouch,
 }) => {
   test.skip(browserName !== 'chromium' || !hasTouch, 'needs Chromium touch');
   await openGame(page);
-  const box = (await map(page).boundingBox())!;
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   const session = await page.context().newCDPSession(page);
-  const touch = (type: string, at: number[]) =>
-    session.send('Input.dispatchTouchEvent', {
-      type: type as 'touchStart',
-      touchPoints: at.map((dx, id) => ({ x: x + dx, y, id })),
-    });
+  const canvas = map(page).locator('canvas');
   const reset = page.getByRole('button', { name: 'Reset view' });
+  const picture = () =>
+    canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  const scrolled = () => page.evaluate(() => window.scrollY);
+  /** Drag fingers from one set of offsets from the map's centre to another. */
+  const gesture = async (from: number[][], to: number[][]) => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const box = (await map(page).boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const touch = (type: string, at: number[][]) =>
+      session.send('Input.dispatchTouchEvent', {
+        type: type as 'touchStart',
+        touchPoints: at.map(([dx, dy], id) => ({ x: x + dx!, y: y + dy!, id })),
+      });
+    await touch('touchStart', from);
+    for (let step = 1; step <= 8; step++) {
+      await touch(
+        'touchMove',
+        from.map((start, i) =>
+          start.map(
+            (value, axis) => value + ((to[i]![axis]! - value) * step) / 8,
+          ),
+        ),
+      );
+    }
+    await touch('touchEnd', []);
+  };
+  const swipeUp = () => gesture([[0, 60]], [[0, -60]]);
+  const pinch = (from: number, to: number) =>
+    gesture(
+      [
+        [-from, 0],
+        [from, 0],
+      ],
+      [
+        [-to, 0],
+        [to, 0],
+      ],
+    );
 
-  // One finger leaves the map where it is.
-  await touch('touchStart', [-20]);
-  await touch('touchMove', [-60]);
-  await touch('touchEnd', []);
+  // At the starting view a swipe goes to the page, not the map.
+  await swipeUp();
+  await expect.poll(scrolled).toBeGreaterThan(0);
   await expect(reset).toBeHidden();
 
-  // Two fingers pinch it.
-  await touch('touchStart', [-20]);
-  await touch('touchStart', [-20, 20]);
-  await touch('touchMove', [-60, 60]);
-  await touch('touchEnd', []);
+  // Zoomed in, the same swipe pans the map and the page stays put.
+  await pinch(30, 90);
   await expect(reset).toBeVisible();
+  const before = await picture();
+  await swipeUp();
+  await expect.poll(picture).not.toBe(before);
+  expect(await scrolled()).toBe(0);
+
+  // Pinching back out gives the swipe back to the page.
+  await pinch(100, 20);
+  await expect(reset).toBeHidden();
+  await swipeUp();
+  await expect.poll(scrolled).toBeGreaterThan(0);
+
+  // The buttons do the same.
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await swipeUp();
+  expect(await scrolled()).toBe(0);
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(reset).toBeHidden();
 });
