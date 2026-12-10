@@ -21,6 +21,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     );
     await openGame(page);
     expect(await violations(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    expect(await violations(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Exit full screen' }).click();
     await guess(page, WRONG[0]!);
     await input(page).fill('ge');
     expect(await violations(page)).toEqual([]);

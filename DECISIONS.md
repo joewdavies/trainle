@@ -33,14 +33,14 @@ Non-obvious choices, and why.
   shrink the rest and give the answer away. Their rail still counts in the length.
 - **Excluded although over 300 km:** Dominican Republic, Ecuador, Liberia,
   Philippines and Venezuela have no recognisable network.
-- **Map gestures on touch screens** work like a photo viewer. At the starting
-  view one finger scrolls the page, so the map, which fills half the screen,
-  never traps a swipe. Zoomed in (pinch or the + button), one finger pans the
-  map. Zooming back out returns to the starting view and to page scrolling.
-  Two fingers always pinch. We first tried the cooperative pattern of Google
-  Maps embeds (two fingers to pan, with a "Use two fingers" overlay): the
-  overlay appeared whenever someone scrolled past, and one finger could not pan
-  after zooming. Do not bring it back. A mouse still drags to pan.
+- **Map gestures on touch screens** follow Google Maps embeds. On the page, one
+  finger scrolls past the map and two fingers pan and pinch it. A "Use two
+  fingers to move the map" message shows while one finger drags and goes when it
+  lifts. The full screen button opens the map over the whole window, where one
+  finger pans. It is our own overlay, because iPhones allow the browser's full
+  screen for video only. We also tried letting one finger pan once the map was
+  zoomed in, and chose Google's way because it rests on its user studies.
+  A mouse drags to pan everywhere.
 - **Boundaries** are Natural Earth's German point of view
   (`ne_10m_admin_0_countries_deu`), the same as every game in the family (kit
   issue #8): Crimea is in Ukraine and Western Sahara is apart from Morocco. The

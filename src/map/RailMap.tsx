@@ -1,5 +1,12 @@
 import { ActionIcon, Badge, Text } from '@mantine/core';
-import { IconMinus, IconPlus, IconRefresh } from '@tabler/icons-react';
+import { useFocusTrap } from '@mantine/hooks';
+import {
+  IconMaximize,
+  IconMinimize,
+  IconMinus,
+  IconPlus,
+  IconRefresh,
+} from '@tabler/icons-react';
 import { useLanguage } from '@joewdavies/minigame-kit';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MapLayer } from '../lib/game';
@@ -8,7 +15,7 @@ import { MAP_FADE_MS as FADE_MS } from '../tokens';
 import { draw, prepare, readColours } from './draw';
 import { homeView, measure, visibleLength } from './frame';
 import { fitProjection } from './projection';
-import { clampView, HOME, isZoomedIn, zoomAt, type View } from './view';
+import { clampView, HOME, zoomAt, type View } from './view';
 
 const LAYER_NAMES: Record<MapLayer, string> = {
   rail: 'railway lines',
@@ -34,8 +41,11 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [moved, setMoved] = useState(false);
-  // Zoomed in, one finger pans the map; otherwise it scrolls the page.
-  const [zoomed, setZoomed] = useState(false);
+  // Shown while one finger drags on the map: that scrolls the page instead.
+  const [hint, setHint] = useState(false);
+  /** Filling the window, where there is no page to scroll. */
+  const [full, setFull] = useState(false);
+  const frame = useFocusTrap(full);
   const view = useRef<View>(HOME);
   const paint = useRef<() => void>(() => {});
   // A clue added while playing draws the eye, as Statle's clues do.
@@ -61,6 +71,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     if (size.width === 0 || size.height === 0) return null;
     const projection = fitProjection(data, size.width, size.height);
     return {
+      projection,
       map: prepare(data, projection),
       extents: measure(data, projection),
     };
@@ -77,18 +88,44 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     visibleLength(scene.extents.neighbours, home, size.width, size.height) < 25;
 
   // Move to the view that shows every clue so far, gently when it changes.
-  const framed = useRef<typeof scene>(null);
+  // The effect below then draws it. Do not paint here: `paint` still holds the
+  // last render's drawing, which would land on top of the new one.
+  const framed = useRef<
+    | (NonNullable<typeof scene> &
+        typeof size & { data: CountryData; home: View })
+    | null
+  >(null);
   useEffect(() => {
     if (!scene) return;
     const from = view.current;
-    const fresh = framed.current?.map !== scene.map;
-    framed.current = scene;
+    const last = framed.current;
+    const fresh = last?.map !== scene.map;
+    framed.current = { ...scene, ...size, data, home };
+    // The frame changed size (full screen, the browser's bars): keep the place.
+    if (last && fresh && last.data === data && moved) {
+      const centre = last.projection.invert?.([
+        (last.width / 2 - from.x) / from.k,
+        (last.height / 2 - from.y) / from.k,
+      ]);
+      const point = centre && scene.projection(centre);
+      if (point) {
+        const k = (from.k / last.home.k) * home.k;
+        view.current = clampView(
+          {
+            k,
+            x: size.width / 2 - point[0] * k,
+            y: size.height / 2 - point[1] * k,
+          },
+          size.width,
+          size.height,
+        );
+        return;
+      }
+    }
     setMoved(false);
-    setZoomed(false);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (fresh || still) {
       view.current = home;
-      paint.current();
       return;
     }
     const start = performance.now();
@@ -161,26 +198,19 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   const apply = (next: View) => {
     view.current = clampView(next, size.width, size.height);
     setMoved(true);
-    setZoomed(isZoomedIn(view.current, home));
     paint.current();
   };
+  const zoom = (factor: number) =>
+    apply(zoomAt(view.current, factor, size.width / 2, size.height / 2));
   const reset = () => {
     view.current = home;
     setMoved(false);
-    setZoomed(false);
     paint.current();
   };
-  const zoom = (factor: number) => {
-    const from = view.current;
-    const next = zoomAt(from, factor, size.width / 2, size.height / 2);
-    // Zooming back out stops at the starting view, centred again.
-    if (isZoomedIn(from, home) && !isZoomedIn(next, home)) reset();
-    else apply(next);
-  };
 
-  // A mouse or pen drags to pan. On a touch screen it works like a photo
-  // viewer: one finger scrolls the page until the map is zoomed in, then it
-  // pans the map. Two fingers always pinch.
+  // A mouse or pen drags to pan. On a touch screen one finger scrolls the page
+  // past the map, and two fingers pan and pinch it, so the map never traps a
+  // swipe. In full screen one finger pans too. Both are what Google Maps does.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const position = (event: { clientX: number; clientY: number }) => {
     const rect = canvas.current!.getBoundingClientRect();
@@ -198,7 +228,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     pointers.current.set(event.pointerId, next);
     const current = view.current;
     if (!other) {
-      if (event.pointerType === 'touch' && !isZoomedIn(current, home)) return;
+      if (event.pointerType === 'touch' && !full) return;
       apply({
         k: current.k,
         x: current.x + next.x - previous.x,
@@ -209,23 +239,28 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     const [, fixed] = other;
     const before = Math.hypot(previous.x - fixed.x, previous.y - fixed.y);
     const after = Math.hypot(next.x - fixed.x, next.y - fixed.y);
-    const pinched = zoomAt(
+    const zoomed = zoomAt(
       current,
       before > 0 ? after / before : 1,
       (next.x + fixed.x) / 2,
       (next.y + fixed.y) / 2,
     );
     apply({
-      k: pinched.k,
-      x: pinched.x + (next.x - previous.x) / 2,
-      y: pinched.y + (next.y - previous.y) / 2,
+      k: zoomed.k,
+      x: zoomed.x + (next.x - previous.x) / 2,
+      y: zoomed.y + (next.y - previous.y) / 2,
     });
   };
   const onPointerUp = (event: React.PointerEvent) => {
-    const pinching = pointers.current.size === 2;
+    // The browser took a single finger to scroll the page: say how to pan.
+    if (
+      event.type === 'pointercancel' &&
+      event.pointerType === 'touch' &&
+      pointers.current.size === 1
+    ) {
+      setHint(true);
+    }
     pointers.current.delete(event.pointerId);
-    // A pinch that ends zoomed out settles on the starting view.
-    if (pinching && !isZoomedIn(view.current, home)) reset();
   };
 
   useEffect(() => {
@@ -239,15 +274,39 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     element.addEventListener('wheel', onWheel, { passive: false });
     // The page must not scroll or zoom while the map has the gesture.
     const onTouchMove = (event: TouchEvent) => {
-      const ours = event.touches.length >= 2 || isZoomedIn(view.current, home);
-      if (ours && event.cancelable) event.preventDefault();
+      if ((full || event.touches.length >= 2) && event.cancelable) {
+        event.preventDefault();
+      }
     };
     element.addEventListener('touchmove', onTouchMove, { passive: false });
+    // Touch events go on after the browser takes the pointer, so the hint
+    // leaves with the finger.
+    const onTouchEnd = () => setHint(false);
+    element.addEventListener('touchend', onTouchEnd);
+    element.addEventListener('touchcancel', onTouchEnd);
     return () => {
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('touchmove', onTouchMove);
+      element.removeEventListener('touchend', onTouchEnd);
+      element.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [size.width, size.height, scene, home.k, home.x, home.y]);
+  }, [size.width, size.height, scene, full]);
+
+  // Not the browser's own full screen, which iPhones only allow for video.
+  useEffect(() => {
+    if (!full) return;
+    const root = document.documentElement;
+    const { overflow } = root.style;
+    root.style.overflow = 'hidden';
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFull(false);
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => {
+      root.style.overflow = overflow;
+      window.removeEventListener('keydown', onEscape);
+    };
+  }, [full]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const step = 40;
@@ -281,7 +340,15 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   );
 
   return (
-    <div className="rail-map-frame">
+    <div
+      ref={frame}
+      className={full ? 'rail-map-frame rail-map-full' : 'rail-map-frame'}
+      {...(full && {
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-label': t('Full screen map'),
+      })}
+    >
       {fresh && <div key={layers.length} className="rail-map-pulse new-clue" />}
       <div
         className="rail-map"
@@ -294,7 +361,6 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
           role="img"
           aria-label={label}
           tabIndex={0}
-          className={zoomed ? 'rail-map-zoomed' : undefined}
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -324,9 +390,22 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
             <span className="key-capital">{t('Capital')}</span>
           )}
         </Text>
+        <div
+          className={hint ? 'rail-map-hint rail-map-hint-on' : 'rail-map-hint'}
+          aria-hidden="true"
+        >
+          {t('Use two fingers to move the map')}
+        </div>
         <ActionIcon.Group orientation="vertical" className="rail-map-buttons">
           {button('Zoom in', <IconPlus stroke={1.5} />, () => zoom(1.6))}
           {button('Zoom out', <IconMinus stroke={1.5} />, () => zoom(1 / 1.6))}
+          {full
+            ? button('Exit full screen', <IconMinimize stroke={1.5} />, () =>
+                setFull(false),
+              )
+            : button('Full screen', <IconMaximize stroke={1.5} />, () =>
+                setFull(true),
+              )}
           {moved && button('Reset view', <IconRefresh stroke={1.5} />, reset)}
         </ActionIcon.Group>
       </div>

@@ -278,7 +278,7 @@ test('the result points to the other games, with their state', async ({
   ).toHaveAccessibleName('Play: Peakle');
 });
 
-test('on a touch screen one finger scrolls the page until the map is zoomed', async ({
+test('on a touch screen two fingers move the map, or one in full screen', async ({
   page,
   browserName,
   hasTouch,
@@ -292,7 +292,11 @@ test('on a touch screen one finger scrolls the page until the map is zoomed', as
     canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
   const scrolled = () => page.evaluate(() => window.scrollY);
   /** Drag fingers from one set of offsets from the map's centre to another. */
-  const gesture = async (from: number[][], to: number[][]) => {
+  const gesture = async (
+    from: number[][],
+    to: number[][],
+    beforeLift?: () => Promise<void>,
+  ) => {
     await page.evaluate(() => window.scrollTo(0, 0));
     const box = (await map(page).boundingBox())!;
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -312,9 +316,11 @@ test('on a touch screen one finger scrolls the page until the map is zoomed', as
         ),
       );
     }
+    await beforeLift?.();
     await touch('touchEnd', []);
   };
-  const swipeUp = () => gesture([[0, 60]], [[0, -60]]);
+  const swipeUp = (beforeLift?: () => Promise<void>) =>
+    gesture([[0, 60]], [[0, -60]], beforeLift);
   const pinch = (from: number, to: number) =>
     gesture(
       [
@@ -327,29 +333,70 @@ test('on a touch screen one finger scrolls the page until the map is zoomed', as
       ],
     );
 
-  // At the starting view a swipe goes to the page, not the map.
-  await swipeUp();
+  const hint = page.locator('.rail-map-hint');
+
+  // On the page a swipe scrolls, and the hint leaves with the finger.
+  await swipeUp(async () => expect(hint).toHaveCSS('opacity', '1'));
+  await expect(hint).toHaveCSS('opacity', '0', { timeout: 1000 });
   await expect.poll(scrolled).toBeGreaterThan(0);
   await expect(reset).toBeHidden();
 
-  // Zoomed in, the same swipe pans the map and the page stays put.
+  // Two fingers zoom, and one finger still scrolls afterwards.
   await pinch(30, 90);
+  await expect(reset).toBeVisible();
+  await swipeUp();
+  await expect.poll(scrolled).toBeGreaterThan(0);
+
+  // In full screen one finger pans and the page stays put.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('button', { name: 'Full screen' }).click();
   await expect(reset).toBeVisible();
   const before = await picture();
   await swipeUp();
   await expect.poll(picture).not.toBe(before);
   expect(await scrolled()).toBe(0);
-
-  // Pinching back out gives the swipe back to the page.
-  await pinch(100, 20);
-  await expect(reset).toBeHidden();
+  await expect(hint).toHaveCSS('opacity', '0');
+  await page.getByRole('button', { name: 'Exit full screen' }).click();
   await swipeUp();
   await expect.poll(scrolled).toBeGreaterThan(0);
+});
 
-  // The buttons do the same.
-  await page.getByRole('button', { name: 'Zoom in' }).click();
-  await swipeUp();
-  expect(await scrolled()).toBe(0);
-  await page.getByRole('button', { name: 'Zoom out' }).click();
-  await expect(reset).toBeHidden();
+test('the map fills the window and Escape closes it', async ({ page }) => {
+  await openGame(page);
+  const fills = async () => {
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await expect(
+      page.getByRole('dialog', { name: 'Full screen map' }),
+    ).toBeVisible();
+    const size = page.viewportSize()!;
+    await expect
+      .poll(() => map(page).boundingBox())
+      .toEqual({ x: 0, y: 0, ...size });
+    // The drawing is clean: painting it again changes nothing.
+    const picture = () =>
+      map(page)
+        .locator('canvas')
+        .evaluate((element: HTMLCanvasElement) => element.toDataURL());
+    await page.waitForTimeout(300);
+    const before = await picture();
+    await map(page)
+      .locator('canvas')
+      .dispatchEvent('wheel', { deltaY: 0, clientX: 1, clientY: 1 });
+    await page.waitForTimeout(100);
+    expect((await picture()) === before).toBe(true);
+    // Nothing of the page lies on top.
+    const covered = await page.evaluate(() =>
+      [0.02, 0.5, 0.9].every((y) =>
+        document
+          .elementFromPoint(innerWidth / 2, innerHeight * y)
+          ?.closest('.rail-map-full'),
+      ),
+    );
+    expect(covered).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+  await fills();
+  await guess(page, ANSWER);
+  await fills();
 });
