@@ -70,7 +70,7 @@ def _parts(geometry: BaseGeometry) -> list[BaseGeometry]:
 def load_countries() -> dict[str, Country]:
     countries: dict[str, Country] = {}
     merged: dict[str, list[BaseGeometry]] = {}
-    for feature in _features("ne_10m_admin_0_countries"):
+    for feature in _features("ne_10m_admin_0_countries_deu"):
         p = feature["properties"]
         code = p["ADM0_A3"]
         if code in DROP:

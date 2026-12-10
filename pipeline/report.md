@@ -14,7 +14,7 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | ISO3 | Country | km | Factbook km | Difference | High-speed km | Difficulty | Drawn | KB gz | Note |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | ALB | Albania | 359 | 424 | -15% | 0 | 3 | 100% | 6.1 |  |
-| DZA | Algeria | 5,502 | 4,020 | +37% | 311 | 2 | 99% | 14.3 |  |
+| DZA | Algeria | 5,502 | 4,020 | +37% | 311 | 2 | 99% | 14.1 |  |
 | AGO | Angola | 2,671 | 2,761 | -3% | 0 | 2 | 100% | 6.8 |  |
 | ARG | Argentina | 17,699 | 17,866 | -1% | 0 | 1 | 99% | 12.7 |  |
 | ARM | Armenia | 649 | 686 | -5% | 0 | 3 | 100% | 5.5 |  |
@@ -28,7 +28,7 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | BOL | Bolivia | 3,077 | 3,960 | -22% | 0 | 2 | 100% | 6.0 |  |
 | BIH | Bosnia and Herzegovina | 938 | 965 | -3% | 0 | 3 | 100% | 9.7 |  |
 | BWA | Botswana | 869 | 888 | -2% | 0 | 3 | 100% | 5.9 |  |
-| BRA | Brazil | 22,729 | 29,850 | -24% | 0 | 1 | 99% | 19.0 |  |
+| BRA | Brazil | 22,730 | 29,850 | -24% | 0 | 1 | 99% | 19.0 |  |
 | BGR | Bulgaria | 3,788 | 4,029 | -6% | 0 | 2 | 99% | 12.3 |  |
 | BFA | Burkina Faso | 588 | 622 | -5% | 0 | 3 | 100% | 5.8 |  |
 | KHM | Cambodia | 640 | 642 | -0% | 0 | 3 | 100% | 6.9 |  |
@@ -54,7 +54,7 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | GRC | Greece | 1,748 | 2,345 | -25% | 153 | 2 | 100% | 14.1 |  |
 | GIN | Guinea | 1,134 | 1,086 | +4% | 0 | 3 | 100% | 8.3 |  |
 | HUN | Hungary | 6,919 | 7,687 | -10% | 0 | 2 | 99% | 14.2 |  |
-| IND | India | 70,217 | 65,554 | +7% | 0 | 1 | 98% | 28.0 |  |
+| IND | India | 70,219 | 65,554 | +7% | 0 | 1 | 98% | 28.1 |  |
 | IDN | Indonesia | 4,330 | 8,159 | -47% | 142 | 1 | 97% | 14.7 | The Factbook notes that only 4,816 km of its figure is operational. |
 | IRN | Iran | 10,476 | 8,484 | +23% | 0 | 2 | 99% | 16.0 |  |
 | IRQ | Iraq | 2,049 | 2,272 | -10% | 0 | 2 | 99% | 9.4 |  |
@@ -73,12 +73,12 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | MDG | Madagascar | 832 | 836 | -0% | 0 | 2 | 100% | 5.3 |  |
 | MWI | Malawi | 830 | 767 | +8% | 0 | 2 | 100% | 5.0 |  |
 | MYS | Malaysia | 1,742 | 1,851 | -6% | 0 | 2 | 100% | 7.0 |  |
-| MLI | Mali | 591 | 593 | -0% | 0 | 3 | 100% | 11.1 |  |
-| MRT | Mauritania | 746 | 728 | +3% | 0 | 3 | 100% | 7.1 |  |
+| MLI | Mali | 591 | 593 | -0% | 0 | 3 | 100% | 10.6 |  |
+| MRT | Mauritania | 746 | 728 | +3% | 0 | 3 | 100% | 6.7 |  |
 | MEX | Mexico | 16,631 | 23,389 | -29% | 0 | 1 | 98% | 13.0 |  |
 | MDA | Moldova | 1,132 | 1,171 | -3% | 0 | 3 | 99% | 5.7 |  |
 | MNG | Mongolia | 2,855 | 1,815 | +57% | 0 | 3 | 100% | 7.0 | Mine and border lines opened after the Factbook figure (2017), which covers one operator. |
-| MAR | Morocco | 2,238 | 2,067 | +8% | 185 | 2 | 99% | 6.0 |  |
+| MAR | Morocco | 2,239 | 2,067 | +8% | 185 | 2 | 100% | 5.2 |  |
 | MOZ | Mozambique | 2,750 | 4,787 | -43% | 0 | 2 | 100% | 7.6 | Probably closed or war-damaged branches still in the 2014 figure; OSM tags 430 km as inactive. |
 | MMR | Myanmar | 5,754 | 5,031 | +14% | 0 | 2 | 100% | 16.0 |  |
 | NAM | Namibia | 2,617 | 2,628 | -0% | 0 | 3 | 100% | 5.7 |  |
@@ -95,7 +95,7 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | COG | Republic of the Congo | 880 | 510 | +73% | 0 | 3 | 100% | 8.0 | The Factbook counts only the main line; OSM also has the Comilog branch towards Gabon. |
 | ROU | Romania | 9,125 | 10,628 | -14% | 0 | 2 | 99% | 17.7 |  |
 | RUS | Russia | 90,152 | 85,494 | +5% | 691 | 1 | 93% | 43.8 |  |
-| SAU | Saudi Arabia | 3,934 | 5,410 | -27% | 1,656 | 2 | 99% | 12.7 |  |
+| SAU | Saudi Arabia | 3,934 | 5,410 | -27% | 1,656 | 2 | 99% | 12.8 |  |
 | SEN | Senegal | 559 | 906 | -38% | 0 | 3 | 100% | 6.6 |  |
 | SRB | Serbia | 2,670 | 3,333 | -20% | 135 | 2 | 100% | 11.1 |  |
 | SVK | Slovakia | 3,422 | 3,627 | -6% | 0 | 3 | 99% | 9.3 |  |
@@ -104,10 +104,10 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | KOR | South Korea | 4,427 | 3,979 | +11% | 1,790 | 1 | 99% | 13.1 |  |
 | ESP | Spain | 14,745 | 15,489 | -5% | 4,009 | 1 | 98% | 15.1 |  |
 | LKA | Sri Lanka | 1,421 | 1,562 | -9% | 0 | 2 | 100% | 3.8 |  |
-| SDN | Sudan | 3,613 | 7,251 | -50% | 0 | 2 | 100% | 8.2 | The Factbook figure includes 1,400 km of plantation light railway and lines now disused. |
+| SDN | Sudan | 3,612 | 7,251 | -50% | 0 | 2 | 100% | 8.2 | The Factbook figure includes 1,400 km of plantation light railway and lines now disused. |
 | SWE | Sweden | 10,780 | 10,910 | -1% | 1,724 | 1 | 99% | 25.1 |  |
 | CHE | Switzerland | 5,011 | 5,296 | -5% | 170 | 1 | 99% | 12.1 |  |
-| SYR | Syria | 1,661 | 2,052 | -19% | 0 | 2 | 99% | 6.1 |  |
+| SYR | Syria | 1,661 | 2,052 | -19% | 0 | 2 | 99% | 6.2 |  |
 | TWN | Taiwan | 1,401 | 1,613 | -13% | 349 | 2 | 100% | 5.4 |  |
 | TJK | Tajikistan | 670 | 680 | -1% | 0 | 3 | 100% | 8.2 |  |
 | TZA | Tanzania | 3,897 | 4,097 | -5% | 0 | 2 | 99% | 9.4 |  |
@@ -120,7 +120,7 @@ CIA World Factbook “Railways” totals, from the factbook.json mirror.
 | ARE | United Arab Emirates | 832 | – | – | 371 | 2 | 99% | 5.4 |  |
 | GBR | United Kingdom | 15,566 | 16,390 | -5% | 1,076 | 1 | 98% | 24.8 |  |
 | USA | United States | 208,029 | 293,564 | -29% | 418 | 1 | 96% | 47.9 |  |
-| URY | Uruguay | 1,368 | 1,673 | -18% | 0 | 3 | 100% | 5.1 |  |
+| URY | Uruguay | 1,368 | 1,673 | -18% | 0 | 3 | 100% | 5.2 |  |
 | UZB | Uzbekistan | 4,850 | 4,642 | +4% | 1,058 | 2 | 99% | 10.6 |  |
 | VNM | Vietnam | 2,568 | 2,600 | -1% | 0 | 1 | 99% | 13.2 |  |
 | ZMB | Zambia | 2,055 | 3,126 | -34% | 0 | 2 | 100% | 6.8 |  |

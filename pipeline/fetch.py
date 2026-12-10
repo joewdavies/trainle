@@ -23,7 +23,7 @@ NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/
 FACTBOOK = "https://codeload.github.com/factbook/factbook.json/zip/refs/heads/master"
 
 NE_FILES = [
-    "ne_10m_admin_0_countries",
+    "ne_10m_admin_0_countries_deu",
     "ne_10m_populated_places",
     "ne_10m_coastline",
     "ne_10m_lakes",

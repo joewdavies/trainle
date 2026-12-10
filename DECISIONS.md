@@ -33,9 +33,12 @@ Non-obvious choices, and why.
   shrink the rest and give the answer away. Their rail still counts in the length.
 - **Excluded although over 300 km:** Dominican Republic, Ecuador, Liberia,
   Philippines and Venezuela have no recognisable network.
-- **Crimea** is drawn with Ukraine, following the UN and EU position. Otherwise
-  boundaries are Natural Earth's default (de facto) view. Northern Cyprus and
-  Somaliland are merged into Cyprus and Somalia.
+- **Boundaries** are Natural Earth's German point of view
+  (`ne_10m_admin_0_countries_deu`), the same as every game in the family (kit
+  issue #8): Crimea is in Ukraine and Western Sahara is apart from Morocco. The
+  list of countries and their difficulties are the same as with the default
+  view, so the daily schedule did not change. Northern Cyprus and Somaliland
+  are merged into Cyprus and Somalia.
 - **Lakes and rivers.** Landlocked countries also get major rivers in the water
   layer, and smaller ones where there is next to no water, or their second clue
   would be empty. The water clue leaves out the coastline, which traces most of

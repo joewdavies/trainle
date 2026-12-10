@@ -83,7 +83,7 @@ this way; close and reopen the pull request to run it.
 | Data                      | Source                                                                                                | Licence                            |
 | ------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | Railways                  | [OpenStreetMap](https://www.openstreetmap.org/copyright), via [QLever](https://qlever.dev/osm-planet) | © OpenStreetMap contributors, ODbL |
-| Boundaries, places, water | [Natural Earth](https://www.naturalearthdata.com/) 1:10m                                              | Public domain                      |
+| Boundaries, places, water | [Natural Earth](https://www.naturalearthdata.com/) 1:10m (German view)                                | Public domain                      |
 | Length check only         | CIA World Factbook, via [factbook.json](https://github.com/factbook/factbook.json)                    | Public domain                      |
 
 The files in `public/data` that contain railways are a derived database under the
