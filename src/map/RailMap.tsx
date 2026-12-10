@@ -142,6 +142,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
         colours,
         alpha,
         labels: revealed,
+        shadow: revealed,
         language,
       });
       if (fading) schedule();

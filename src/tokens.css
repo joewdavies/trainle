@@ -8,6 +8,7 @@
   --map-neighbours: #c1c7cd;
   --map-city: var(--mantine-color-gray-8);
   --map-halo: var(--mantine-color-gray-0);
+  --map-shadow: rgba(0, 0, 0, 0.3);
 }
 
 :root[data-mantine-color-scheme='dark'] {
@@ -19,4 +20,5 @@
   --map-neighbours: #44484e;
   --map-city: var(--mantine-color-gray-1);
   --map-halo: var(--mantine-color-dark-8);
+  --map-shadow: rgba(0, 0, 0, 0.7);
 }

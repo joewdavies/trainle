@@ -391,6 +391,8 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     reach_low = np.minimum(low, outline[:2])
     reach_high = np.maximum(high, outline[2:])
     window = box(*(reach_low - margin), *(reach_high + margin))
+    # Water is kept to the country: rivers and lakes stop at its border.
+    inside = frame.buffer(extent / 450).intersection(window)
 
     centre_xy = (low + high) / 2
     centre_lon, centre_lat = projector.inverse(centre_xy[None, :])[0]
@@ -409,14 +411,15 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
     lakes = world_features(world.lakes)
     rivers = world_features(world.rivers)
     # A country with next to no water gets the smaller features.
-    view = box(*low, *high)
-    shown_water = sum(g.intersection(view).length for g in [*rivers, *(l.boundary for l in lakes)])
+    # Only water inside the country and in view at the start counts.
+    seen = box(*low, *high).intersection(inside)
+    shown_water = sum(g.intersection(seen).length for g in [*rivers, *(l.boundary for l in lakes)])
     if shown_water < extent * 0.3:
         lakes = world_features(world.small_lakes)
         rivers = world_features(world.small_rivers)
     # Where there is still next to none (islands, deserts), the coast is all
     # the water there is, so the clue would otherwise add nothing.
-    shown_water = sum(g.intersection(view).length for g in [*rivers, *(l.boundary for l in lakes)])
+    shown_water = sum(g.intersection(seen).length for g in [*rivers, *(l.boundary for l in lakes)])
     coast = world_features(world.coast) if shown_water < extent * 0.1 else []
     outlines = [
         projector.geometry(world.outlines.geometries[i])
@@ -452,9 +455,9 @@ def build_country(world: World, iso3: str, raw: list, facts: dict) -> dict | Non
         rail, highspeed = (simplify(group, tolerance) for group in trimmed)
         coarse = context_tolerance * detail
         border = clip_lines([frame.boundary], window, coarse, coarse * 4)
-        water = clip_lines(coast, window, coarse, coarse * 3)
-        water += clip_lines([l.boundary for l in lakes], window, coarse, coarse * 3)
-        water += clip_lines(rivers, window, coarse, coarse * 3)
+        water = clip_lines(coast, inside, coarse, coarse * 3)
+        water += clip_lines([l.boundary for l in lakes], inside, coarse, coarse * 3)
+        water += clip_lines(rivers, inside, coarse, coarse * 3)
         own = frame.boundary.simplify(coarse).buffer(coarse * 3)
         neighbours = []
         for outline in outlines:

@@ -40,7 +40,8 @@ Non-obvious choices, and why.
   layer, and smaller ones where there is next to no water, or their second clue
   would be empty. The water clue leaves out the coastline, which traces most of
   a coastal country's outline and gave it away on guess two. Only countries with
-  next to no inland water keep it.
+  next to no inland water keep it. Rivers and lakes are clipped to the country,
+  so none run across the border.
 - **Neighbours** are every other country outline near the frame, so islands such
   as Japan still get something. New Zealand has none, and the map says so.
 - **Difficulty** score: 0.5 population + 0.3 route length + 0.2 high-speed length
@@ -91,6 +92,7 @@ Non-obvious choices, and why.
 - **Where the brief and Statle differed, Statle won:** there are no statistics on
   the game-over screen, only "New puzzle at
   local midnight" and the statistics button.
+- **The result map** lifts the country off the page with a drop shadow.
 - **Map lines:** coastlines and borders are drawn thinner than the railways,
   which are the puzzle (`LINE_WIDTHS` in `src/map/draw.ts`).
 - **Practice mode and the first-visit instructions are gone.** Saved games from

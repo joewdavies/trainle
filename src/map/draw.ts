@@ -11,7 +11,14 @@ export type Prepared = {
 };
 
 export type Colours = Record<
-  'rail' | 'highspeed' | 'water' | 'border' | 'neighbours' | 'city' | 'halo',
+  | 'rail'
+  | 'highspeed'
+  | 'water'
+  | 'border'
+  | 'neighbours'
+  | 'city'
+  | 'halo'
+  | 'shadow',
   string
 >;
 
@@ -27,6 +34,7 @@ export function readColours(element: Element): Colours {
     neighbours: value('neighbours'),
     city: value('city'),
     halo: value('halo'),
+    shadow: value('shadow'),
   };
 }
 
@@ -80,13 +88,25 @@ type DrawOptions = {
   /** Opacity per visible layer; absent layers are not drawn. */
   alpha: Partial<Record<MapLayer, number>>;
   labels: boolean;
+  /** Lift the country off the page with a drop shadow, as in the result. */
+  shadow: boolean;
   language: Language;
 };
 
 export function draw(
   context: CanvasRenderingContext2D,
   map: Prepared,
-  { view, ratio, width, height, colours, alpha, labels, language }: DrawOptions,
+  {
+    view,
+    ratio,
+    width,
+    height,
+    colours,
+    alpha,
+    labels,
+    shadow,
+    language,
+  }: DrawOptions,
 ): void {
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
@@ -118,6 +138,17 @@ export function draw(
     colours.neighbours,
     widths.neighbours,
   );
+  if (shadow && alpha.border !== undefined) {
+    // Shadow offsets and blur are in canvas pixels, not the scaled map units.
+    context.save();
+    context.globalAlpha = alpha.border;
+    context.shadowColor = colours.shadow;
+    context.shadowBlur = 14 * ratio;
+    context.shadowOffsetY = 4 * ratio;
+    context.fillStyle = colours.halo;
+    context.fill(map.paths.border);
+    context.restore();
+  }
   stroke('water', map.paths.water, colours.water, widths.water);
   stroke('border', map.paths.border, colours.border, widths.border);
   stroke('rail', map.paths.rail, colours.rail, widths.rail);
