@@ -22,7 +22,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run size
+      # Under a minute as a rule; a slow package mirror can take far longer.
       - run: npx playwright install --with-deps chromium webkit
+        timeout-minutes: 5
       - run: npm run test:e2e
       # With no screenshots for Linux yet, record them instead of comparing.
       - name: Visual tests
