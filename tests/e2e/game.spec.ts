@@ -102,7 +102,7 @@ test('six wrong guesses lose', async ({ page }) => {
 
 test('each wrong guess adds the next layer', async ({ page }) => {
   await openGame(page);
-  const order = ['rail', 'water', 'cities', 'capital', 'border', 'neighbours'];
+  const order = ['rail', 'cities', 'capital', 'water', 'border', 'neighbours'];
   for (let i = 0; i < order.length; i++) {
     await expect(map(page)).toHaveAttribute(
       'data-layers',
@@ -121,7 +121,7 @@ test('reloading mid-game resumes it', async ({ page }) => {
 
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).first()).toContainText(WRONG[0]!);
-  await expect(map(page)).toHaveAttribute('data-layers', 'rail water cities');
+  await expect(map(page)).toHaveAttribute('data-layers', 'rail cities capital');
 });
 
 test('a finished game shows its result again, counted once', async ({
@@ -233,6 +233,10 @@ test('the console stays clean', async ({ page }) => {
     }
   });
   await page.route(/flagcdn\.com|buymeacoffee\.com/, (route) => route.abort());
+  // GoatCounter warns that it does not count on localhost.
+  await page.route(/gc\.zgo\.at/, (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
   await openGame(page);
   await guess(page, WRONG[0]!);
   // Some warnings only appear a few seconds after load.
