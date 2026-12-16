@@ -192,7 +192,32 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     };
     paint.current = schedule;
     render();
-    return () => cancelAnimationFrame(frame);
+
+    // Phones throw away the pixels of a canvas in a background tab. Setting the
+    // size makes a new one; draw again shortly after, as the first can be lost.
+    let again: number | undefined;
+    const redraw = () => {
+      if (document.visibilityState === 'hidden') return;
+      element.width = Math.round(size.width * ratio);
+      element.height = Math.round(size.height * ratio);
+      render();
+    };
+    const restore = () => {
+      redraw();
+      window.clearTimeout(again);
+      again = window.setTimeout(redraw, 300);
+    };
+    const events = ['focus', 'pageshow'] as const;
+    events.forEach((name) => window.addEventListener(name, restore));
+    document.addEventListener('visibilitychange', restore);
+    element.addEventListener('contextrestored', restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(again);
+      events.forEach((name) => window.removeEventListener(name, restore));
+      document.removeEventListener('visibilitychange', restore);
+      element.removeEventListener('contextrestored', restore);
+    };
   }, [map, layers.join(), revealed, theme, language, size.width, size.height]);
 
   const apply = (next: View) => {
