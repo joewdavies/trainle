@@ -91,6 +91,18 @@ type DrawOptions = {
   /** Lift the country off the page with a drop shadow, as in the result. */
   shadow: boolean;
   language: Language;
+  /**
+   * Hillshade over the country, at the place the unzoomed map gives it. On a
+   * dark map the image comes inverted and lightens instead of darkening.
+   */
+  relief?: {
+    image: CanvasImageSource;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    dark: boolean;
+  };
 };
 
 export function draw(
@@ -106,6 +118,7 @@ export function draw(
     labels,
     shadow,
     language,
+    relief,
   }: DrawOptions,
 ): void {
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -147,6 +160,14 @@ export function draw(
     context.shadowOffsetY = 4 * ratio;
     context.fillStyle = colours.halo;
     context.fill(map.paths.border);
+    context.restore();
+  }
+  if (relief && alpha.border !== undefined) {
+    context.save();
+    context.clip(map.paths.border);
+    context.globalAlpha = alpha.border * (relief.dark ? 0.6 : 1);
+    context.globalCompositeOperation = relief.dark ? 'screen' : 'multiply';
+    context.drawImage(relief.image, relief.x, relief.y, relief.width, relief.height); // prettier-ignore
     context.restore();
   }
   stroke('water', map.paths.water, colours.water, widths.water);

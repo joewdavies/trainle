@@ -156,11 +156,12 @@ every push.
 
 ## Data sources and licences
 
-| Data                      | Source                                                                                                | Licence                            |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Railways                  | [OpenStreetMap](https://www.openstreetmap.org/copyright), via [QLever](https://qlever.dev/osm-planet) | © OpenStreetMap contributors, ODbL |
-| Boundaries, places, water | [Natural Earth](https://www.naturalearthdata.com/) 1:10m (German view)                                | Public domain                      |
-| Length check only         | CIA World Factbook, via [factbook.json](https://github.com/factbook/factbook.json)                    | Public domain                      |
+| Data                      | Source                                                                                                             | Licence                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| Railways                  | [OpenStreetMap](https://www.openstreetmap.org/copyright), via [QLever](https://qlever.dev/osm-planet)              | © OpenStreetMap contributors, ODbL |
+| Boundaries, places, water | [Natural Earth](https://www.naturalearthdata.com/) 1:10m (German view)                                             | Public domain                      |
+| Hillshade                 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (rendered by `scripts/relief.ts`; notices in NOTICE) | Per source                         |
+| Length check only         | CIA World Factbook, via [factbook.json](https://github.com/factbook/factbook.json)                                 | Public domain                      |
 
 The files in `public/data` that contain railways are a derived database under the
 [ODbL](https://opendatacommons.org/licenses/odbl/). The code is under the

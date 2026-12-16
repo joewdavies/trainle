@@ -22,6 +22,7 @@ const rows: Row[] = [
     'Voies ferrées © les contributeurs d’OpenStreetMap (ODbL). Frontières et lieux : Natural Earth.',
     'Bahnstrecken © OpenStreetMap-Mitwirkende (ODbL). Grenzen und Orte: Natural Earth.',
   ],
+  ['Hillshade: ', 'Relieve: ', 'Relief : ', 'Schummerung: '],
   [
     'Not affiliated with the Melbourne train-station game at trainle.fun.',
     'Sin relación con el juego de estaciones de tren de Melbourne en trainle.fun.',
