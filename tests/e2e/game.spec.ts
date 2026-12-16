@@ -372,18 +372,29 @@ test('the map fills the window and Escape closes it', async ({ page }) => {
     await expect
       .poll(() => map(page).boundingBox())
       .toEqual({ x: 0, y: 0, ...size });
-    // The drawing is clean: painting it again changes nothing.
-    const picture = () =>
-      map(page)
-        .locator('canvas')
-        .evaluate((element: HTMLCanvasElement) => element.toDataURL());
+    // The drawing is clean: painting it again changes nothing. A redrawn image
+    // (the hillshade) may differ by a level or two on a GPU canvas.
+    const canvas = map(page).locator('canvas');
+    // How many values differ by more than that from the last picture kept.
+    const changed = () =>
+      canvas.evaluate((element: HTMLCanvasElement & { kept?: ImageData }) => {
+        const copy = document.createElement('canvas');
+        copy.width = element.width;
+        copy.height = element.height;
+        const context = copy.getContext('2d', { willReadFrequently: true })!;
+        context.drawImage(element, 0, 0);
+        const now = context.getImageData(0, 0, copy.width, copy.height);
+        const before = element.kept?.data;
+        element.kept = now;
+        return before
+          ? now.data.filter((v, i) => Math.abs(v - before[i]!) > 2).length
+          : 0;
+      });
     await page.waitForTimeout(300);
-    const before = await picture();
-    await map(page)
-      .locator('canvas')
-      .dispatchEvent('wheel', { deltaY: 0, clientX: 1, clientY: 1 });
+    await changed();
+    await canvas.dispatchEvent('wheel', { deltaY: 0, clientX: 1, clientY: 1 });
     await page.waitForTimeout(100);
-    expect((await picture()) === before).toBe(true);
+    expect(await changed()).toBe(0);
     // Nothing of the page lies on top.
     const covered = await page.evaluate(() =>
       [0.02, 0.5, 0.9].every((y) =>

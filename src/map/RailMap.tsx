@@ -15,6 +15,7 @@ import { MAP_FADE_MS as FADE_MS } from '../tokens';
 import { draw, prepare, readColours } from './draw';
 import { homeView, measure, visibleLength } from './frame';
 import { fitProjection } from './projection';
+import { inverted, reliefBox } from './relief';
 import { clampView, HOME, zoomAt, type View } from './view';
 
 const LAYER_NAMES: Record<MapLayer, string> = {
@@ -46,6 +47,17 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   /** Filling the window, where there is no page to scroll. */
   const [full, setFull] = useState(false);
   const frame = useFocusTrap(full);
+  /** The revealed country's hillshade, once loaded. */
+  const [shade, setShade] = useState<{ iso3: string; image: HTMLImageElement }>(); // prettier-ignore
+  useEffect(() => {
+    if (!revealed) return;
+    const image = new Image();
+    image.onload = () => setShade({ iso3: data.iso3, image });
+    image.src = `${import.meta.env.BASE_URL}img/relief/${data.iso3}.webp`;
+    return () => {
+      image.onload = null;
+    };
+  }, [revealed, data.iso3]);
   const view = useRef<View>(HOME);
   const paint = useRef<() => void>(() => {});
   // A clue added while playing draws the eye, as Statle's clues do.
@@ -162,6 +174,21 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       }
     }
 
+    let relief: Parameters<typeof draw>[2]['relief'];
+    if (revealed && shade?.iso3 === data.iso3) {
+      const box = reliefBox(data);
+      const k = scene!.projection.scale();
+      const [x, y] = scene!.projection.translate();
+      relief = {
+        image: theme === 'dark' ? inverted(shade.image) : shade.image,
+        dark: theme === 'dark',
+        x: x + box.x * k,
+        y: y + box.y * k,
+        width: box.width * k,
+        height: box.height * k,
+      };
+    }
+
     let frame = 0;
     const render = () => {
       frame = 0;
@@ -184,6 +211,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
         labels: revealed,
         shadow: revealed,
         language,
+        relief,
       });
       if (fading) schedule();
     };
@@ -218,7 +246,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       document.removeEventListener('visibilitychange', restore);
       element.removeEventListener('contextrestored', restore);
     };
-  }, [map, layers.join(), revealed, theme, language, size.width, size.height]);
+  }, [map, layers.join(), revealed, shade, theme, language, size.width, size.height]); // prettier-ignore
 
   const apply = (next: View) => {
     view.current = clampView(next, size.width, size.height);
