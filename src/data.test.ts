@@ -65,13 +65,17 @@ describe('published data', () => {
   });
 });
 
-test.each(index.countries)('$iso3 has a sea', ({ iso3 }) => {
+test.each(index.countries)('$iso3 has a sea', ({ iso3, hash }) => {
   const read = (folder: string) =>
     readFileSync(`public/data/${folder}/${iso3}.json`);
   const { scale } = JSON.parse(read('countries').toString()) as CountryData;
   const bytes = read('sea');
   expect(gzipSync(bytes).length).toBeLessThan(60_000);
-  const { land } = JSON.parse(bytes.toString()) as { land: number[][] };
+  const { country, land } = JSON.parse(bytes.toString()) as {
+    country: string;
+    land: number[][];
+  };
+  expect(country, 'run pipeline/sea.py after build.py').toBe(hash);
   const areas = decodeLines(land, scale).map((ring) =>
     geoArea({ type: 'Polygon', coordinates: [ring] }),
   );

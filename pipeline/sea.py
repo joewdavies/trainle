@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import math
 import sys
@@ -164,7 +165,8 @@ def build_sea(iso3: str) -> dict:
     if not world:
         load_world()
     config = yaml.safe_load((HERE / "config.yaml").read_text(encoding="utf-8"))
-    data = json.loads((DATA / "countries" / f"{iso3}.json").read_text(encoding="utf-8"))
+    payload = (DATA / "countries" / f"{iso3}.json").read_bytes()
+    data = json.loads(payload)
     scale, layers = data["scale"], data["layers"]
     rail = np.vstack(decode(layers["rail"] + layers["highspeed"], scale))
     # The projection build.py cut the lines in.
@@ -233,7 +235,10 @@ def build_sea(iso3: str) -> dict:
             # Every ring runs clockwise, which to d3 means "this side of it".
             rings.append(points[::-1] if ring.is_ccw else points)
     encoded = [r for r in encode(rings, projector, scale) if len(r) >= 8]
-    text = json.dumps({"land": encoded}, separators=(",", ":"))
+    # The country file this land was made for, as index.json has it: with any
+    # other, the two would not meet.
+    made_for = hashlib.sha1(payload).hexdigest()[:10]
+    text = json.dumps({"country": made_for, "land": encoded}, separators=(",", ":"))
     return {
         "iso3": iso3,
         "text": text,
@@ -250,6 +255,10 @@ def main() -> int:
     wanted = args.only.split(",") if args.only else [c["iso3"] for c in index]
     folder = DATA / "sea"
     folder.mkdir(exist_ok=True)
+    if not args.only:
+        for stale in folder.glob("*.json"):
+            if stale.stem not in wanted:
+                stale.unlink()
     bad, total = [], 0
     with ProcessPoolExecutor(max_workers=min(12, len(wanted))) as pool:
         for sea in pool.map(build_sea, wanted):

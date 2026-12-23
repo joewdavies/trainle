@@ -10,7 +10,7 @@ import {
 import { useLanguage } from '@joewdavies/minigame-kit';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MapLayer } from '../lib/game';
-import { loadLand } from '../lib/data';
+import { landAtHand, loadLand } from '../lib/data';
 import type { CountryData } from '../lib/types';
 import { MAP_FADE_MS as FADE_MS } from '../tokens';
 import { draw, prepare, prepareSea, readColours } from './draw';
@@ -70,14 +70,17 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     };
   }, [revealed, data.iso3]);
   /** The land, which leaves the sea, once loaded: only with the last clue. */
-  const [land, setLand] = useState<{ iso3: string; rings: [number, number][][]; since: number }>(); // prettier-ignore
   const withSea = layers.includes('neighbours');
+  const [land, setLand] = useState(() => {
+    const at = withSea && landAtHand(data);
+    return at ? { ...at, since: 0 } : null;
+  });
   useEffect(() => {
-    if (!withSea) return;
+    if (!withSea || land?.iso3 === data.iso3) return;
     let gone = false;
     loadLand(data).then(
-      (rings) => {
-        if (!gone) setLand({ iso3: data.iso3, rings, since: performance.now() }); // prettier-ignore
+      (at) => {
+        if (!gone) setLand({ ...at, since: performance.now() });
       },
       () => {}, // Offline: the map is complete without it.
     );

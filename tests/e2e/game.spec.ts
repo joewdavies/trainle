@@ -155,11 +155,24 @@ test('the sea comes with the last clue and not before, as the coast gives the co
 });
 
 test('the map is whole without the sea file', async ({ page }) => {
-  await page.route('**/data/sea/**', (route) => route.abort());
+  let asked = 0;
+  await page.route('**/data/sea/**', (route) => {
+    asked++;
+    return route.abort();
+  });
   await openGame(page);
   await guess(page, ANSWER);
   await expect(result(page)).toBeVisible();
   await expect(map(page)).toHaveAttribute('data-layers', /neighbours$/);
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await expect(map(page)).not.toHaveAttribute('data-sea');
+  expect(await seaShare(page)).toBe(0);
+  // The country itself is drawn.
+  const drawn = () =>
+    map(page)
+      .locator('canvas')
+      .evaluate((element: HTMLCanvasElement) => element.toDataURL().length);
+  await expect.poll(drawn).toBeGreaterThan(20_000);
 });
 
 test('a double tap zooms in where it lands', async ({ page, hasTouch }) => {

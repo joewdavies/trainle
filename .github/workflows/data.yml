@@ -26,6 +26,7 @@ jobs:
       - run: pip install -r pipeline/requirements.txt
       - run: python pipeline/fetch.py
       - run: python pipeline/build.py
+      - run: python pipeline/sea.py
       - uses: actions/setup-node@v5
         with:
           node-version: lts/*

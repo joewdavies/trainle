@@ -91,6 +91,8 @@ def split_by_country(countries: dict[str, Country], refresh: bool = False):
         not source.exists() or SPLIT_CACHE.stat().st_mtime > source.stat().st_mtime
     )
     if not refresh and fresh:
+        if not source.exists():
+            print("  rail.tsv.gz is missing: using the railways split earlier")
         with open(SPLIT_CACHE, "rb") as handle:
             return pickle.load(handle)
 
