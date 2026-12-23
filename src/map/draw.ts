@@ -2,8 +2,7 @@ import { geoPath, type GeoProjection } from 'd3-geo';
 import type { MapLayer } from '../lib/game';
 import { decodeLines } from '../lib/data';
 import type { City, CountryData, LayerName } from '../lib/types';
-import type { Language } from '@joewdavies/minigame-kit';
-import type { View } from './view';
+import type { Language, MapFrame } from '@joewdavies/minigame-kit';
 
 export type Prepared = {
   paths: Record<LayerName, Path2D>;
@@ -25,18 +24,17 @@ export type Colours = Record<
 
 export function readColours(element: Element): Colours {
   const style = getComputedStyle(element);
-  const value = (name: string) =>
-    style.getPropertyValue(`--map-${name}`).trim();
+  const value = (name: string) => style.getPropertyValue(name).trim();
   return {
-    rail: value('rail'),
-    highspeed: value('highspeed'),
-    water: value('water'),
-    border: value('border'),
-    neighbours: value('neighbours'),
-    city: value('city'),
-    halo: value('halo'),
-    sea: value('sea'),
-    shadow: value('shadow'),
+    rail: value('--map-rail'),
+    highspeed: value('--map-highspeed'),
+    city: value('--map-city'),
+    halo: value('--mgk-map-bg'),
+    water: value('--mgk-map-water'),
+    border: value('--mgk-map-border'),
+    neighbours: value('--mgk-map-neighbours'),
+    sea: value('--mgk-map-sea'),
+    shadow: value('--mgk-map-shadow'),
   };
 }
 
@@ -99,17 +97,11 @@ export const LINE_WIDTHS = {
 };
 
 type DrawOptions = {
-  view: View;
-  ratio: number;
-  width: number;
-  height: number;
   colours: Colours;
   /** Opacity per visible layer; absent layers are not drawn. */
   alpha: Partial<Record<MapLayer, number>>;
-  labels: boolean;
   /** Lift the country off the page with a drop shadow, as in the result. */
   shadow: boolean;
-  language: Language;
   /** The sea and large lakes, with the last clue, and how far they faded in. */
   sea?: { path: Path2D; alpha: number };
   /**
@@ -129,22 +121,9 @@ type DrawOptions = {
 export function draw(
   context: CanvasRenderingContext2D,
   map: Prepared,
-  {
-    view,
-    ratio,
-    width,
-    height,
-    colours,
-    alpha,
-    labels,
-    shadow,
-    language,
-    sea,
-    relief,
-  }: DrawOptions,
+  { view, ratio }: MapFrame,
+  { colours, alpha, shadow, sea, relief }: DrawOptions,
 ): void {
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, width, height);
   context.translate(view.x, view.y);
   context.scale(view.k, view.k);
   context.lineJoin = 'round';
@@ -209,10 +188,28 @@ export function draw(
   stroke('border', map.paths.border, colours.border, widths.border);
   stroke('rail', map.paths.rail, colours.rail, widths.rail);
   stroke('rail', map.paths.highspeed, colours.highspeed, widths.highspeed);
+}
 
+/** The cities and their names, at screen size on top of the map. */
+export function drawNames(
+  context: CanvasRenderingContext2D,
+  map: Prepared,
+  { view, width, height }: MapFrame,
+  {
+    colours,
+    alpha,
+    labels,
+    language,
+  }: Pick<DrawOptions, 'colours' | 'alpha'> & {
+    labels: boolean;
+    language: Language;
+  },
+): void {
+  const at = (city: { x: number; y: number }) =>
+    [city.x * view.k + view.x, city.y * view.k + view.y] as const;
   const dot = (x: number, y: number, radius: number, fill: string) => {
     context.beginPath();
-    context.arc(x, y, radius / view.k, 0, 2 * Math.PI);
+    context.arc(x, y, radius, 0, 2 * Math.PI);
     context.fillStyle = fill;
     context.fill();
   };
@@ -220,41 +217,27 @@ export function draw(
     const opacity = alpha[city.capital ? 'capital' : 'cities'];
     if (opacity === undefined) continue;
     context.globalAlpha = opacity;
+    const [x, y] = at(city);
     if (city.capital) {
-      dot(city.x, city.y, 8, colours.halo);
-      dot(city.x, city.y, 6.5, colours.city);
-      dot(city.x, city.y, 4.5, colours.halo);
-      dot(city.x, city.y, 2.8, colours.highspeed);
+      dot(x, y, 8, colours.halo);
+      dot(x, y, 6.5, colours.city);
+      dot(x, y, 4.5, colours.halo);
+      dot(x, y, 2.8, colours.highspeed);
     } else {
-      dot(city.x, city.y, 4.5, colours.halo);
-      dot(city.x, city.y, 3.2, colours.city);
+      dot(x, y, 4.5, colours.halo);
+      dot(x, y, 3.2, colours.city);
     }
   }
   context.globalAlpha = 1;
-  if (labels) {
-    drawLabels(context, map, view, width, height, colours, language);
-  }
-}
+  if (!labels) return;
 
-/** Names at screen size, skipping any that would overlap. */
-function drawLabels(
-  context: CanvasRenderingContext2D,
-  map: Prepared,
-  view: View,
-  width: number,
-  height: number,
-  colours: Colours,
-  language: Language,
-): void {
-  context.save();
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  const ratio = context.canvas.width / width;
-  context.scale(ratio, ratio);
+  // Skip any name that would overlap another.
+  context.lineJoin = 'round';
+  context.lineCap = 'round';
   const placed: [number, number, number, number][] = [];
   // The capital is first in the list, so it always gets a label.
   for (const city of map.cities) {
-    const x = city.x * view.k + view.x;
-    const y = city.y * view.k + view.y;
+    const [x, y] = at(city);
     if (x < 0 || x > width || y < 0 || y > height) continue;
     context.font = `${city.capital ? '700 13px' : '500 12px'} system-ui, sans-serif`;
     const name = (language !== 'en' && city[language]) || city.name;
@@ -285,5 +268,4 @@ function drawLabels(
     context.fillStyle = colours.city;
     context.fillText(name, spot[0], spot[1] + 7);
   }
-  context.restore();
 }

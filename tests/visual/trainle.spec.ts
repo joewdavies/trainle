@@ -42,6 +42,15 @@ async function open(page: Page, theme: 'light' | 'dark', setup: Setup = {}) {
 
 const made = new WeakMap<Page, number>();
 
+/** The popup when a round ends, after the confetti on a win. */
+const endDialog = (page: Page) =>
+  page.getByRole('dialog', { name: /^(You won!|Game over)$/ });
+
+async function closeEnd(page: Page) {
+  await page.getByRole('button', { name: 'See result' }).click();
+  await expect(endDialog(page)).toHaveCount(0);
+}
+
 async function guess(page: Page, name: string) {
   const count = (made.get(page) ?? 0) + 1;
   made.set(page, count);
@@ -117,7 +126,10 @@ for (const theme of ['light', 'dark'] as const) {
       await open(page, theme);
       await guess(page, WRONG[0]!);
       await guess(page, ANSWER);
-      await page.getByRole('button', { name: 'Share result' }).waitFor();
+      await endDialog(page).waitFor();
+      await settle(page);
+      await shot(page, `${theme}-popup`, { fullPage: false });
+      await closeEnd(page);
       await settle(page);
       await shot(page, `${theme}-won`);
       await page.getByRole('button', { name: 'Share result' }).click();
@@ -128,7 +140,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('loss', async ({ page }) => {
       await open(page, theme);
       for (const name of WRONG) await guess(page, name);
-      await page.getByRole('button', { name: 'Share result' }).waitFor();
+      await closeEnd(page);
       await settle(page);
       await hideToasts(page);
       await shot(page, `${theme}-lost`);

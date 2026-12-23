@@ -50,6 +50,9 @@ export const input = (page: Page) =>
   page.getByRole('combobox', { name: 'Country' });
 
 export async function openGame(page: Page): Promise<void> {
+  await page.addLocatorHandler(endDialog(page), () =>
+    page.getByRole('button', { name: 'See result' }).click(),
+  );
   await page.goto('./');
   await expect(page.getByTestId('map')).toBeVisible();
 }
@@ -74,3 +77,9 @@ export async function guess(page: Page, name: string): Promise<void> {
 
 export const rows = (page: Page) => page.locator('.guess-row');
 export const map = (page: Page) => page.getByTestId('map');
+/** Around the map: which clues it shows. */
+export const railMap = (page: Page) => page.locator('.rail-map');
+
+/** The popup when a round ends. It has a test of its own. */
+export const endDialog = (page: Page) =>
+  page.getByRole('dialog', { name: /^(You won!|Game over)/ });

@@ -1,23 +1,13 @@
-export type View = { k: number; x: number; y: number };
+import type { MapView } from '@joewdavies/minigame-kit';
 
-export const HOME: View = { k: 1, x: 0, y: 0 };
-const MIN_ZOOM = 0.15;
-export const MAX_ZOOM = 14;
-
-/** Zoom by a factor while keeping the screen point (px, py) still. */
-export function zoomAt(
-  view: View,
-  factor: number,
-  px: number,
-  py: number,
-): View {
-  const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.k * factor));
-  const ratio = k / view.k;
-  return { k, x: px - (px - view.x) * ratio, y: py - (py - view.y) * ratio };
-}
+export const ZOOM = [0.15, 14] as const;
 
 /** Keep at least part of the fitted network on screen. */
-export function clampView(view: View, width: number, height: number): View {
+export function clampView(
+  view: MapView,
+  width: number,
+  height: number,
+): MapView {
   const clamp = (value: number, size: number) =>
     Math.min(size * 0.85, Math.max(size * 0.15 - size * view.k, value));
   return { k: view.k, x: clamp(view.x, width), y: clamp(view.y, height) };

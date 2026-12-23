@@ -56,7 +56,7 @@ mid-game resumes it`).
   and Capital as those layers appear. A new layer type needs a key and all four
   translations in `src/i18n/index.ts`.
 - When the result is shown, the country outline has a drop shadow
-  (`shadow` in `draw.ts`, colour `--map-shadow` in `tokens.css`). Canvas shadow
+  (`shadow` in `draw.ts`, colour `--mgk-map-shadow` in the kit). Canvas shadow
   blur and offset are in device pixels, not map units, so scale by `ratio`.
 - Changing what a layer contains, or their order, changes in-progress games,
   because layers are derived from the guess count.

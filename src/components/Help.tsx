@@ -33,6 +33,7 @@ export function Help({ places }: { places: Places }) {
         />
       }
       about={<About />}
+      credits="by Joseph Davies"
     />
   );
 }
