@@ -1,5 +1,6 @@
 import type { CountryData, GuessCountry, IndexEntry } from './types';
-export { decodeLines } from './lines.ts';
+import { decodeLines } from './lines.ts';
+export { decodeLines };
 
 const base = `${import.meta.env.BASE_URL}data/`;
 
@@ -14,6 +15,15 @@ export const loadIndex = async (): Promise<IndexEntry[]> =>
 
 export const loadGuessCountries = () =>
   getJson<GuessCountry[]>('all-countries.json');
+
+/**
+ * The land around a country, everything else being sea. The coast gives the
+ * country away, so this must not be asked for before the last clue.
+ */
+export async function loadLand(data: CountryData) {
+  const { land } = await getJson<{ land: number[][] }>(`sea/${data.iso3}.json`);
+  return decodeLines(land, data.scale);
+}
 
 /** The hash in the URL lets the service worker cache files for good. */
 export async function loadCountry(entry: IndexEntry): Promise<CountryData> {

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { MAP_FADE_MS } from '../../src/tokens';
 import {
   ANSWER,
   DAY_KEY,
@@ -111,6 +112,110 @@ test('each wrong guess adds the next layer', async ({ page }) => {
     await expect(page.getByText(`${i + 1} / 6`)).toBeVisible();
     await guess(page, WRONG[i]!);
   }
+});
+
+/** The share of the map that has the sea's colour. */
+const seaShare = (page: import('@playwright/test').Page) =>
+  map(page)
+    .locator('canvas')
+    .evaluate((element: HTMLCanvasElement) => {
+      const hex = getComputedStyle(element).getPropertyValue('--map-sea');
+      const sea = [1, 3, 5].map((i) =>
+        parseInt(hex.trim().slice(i, i + 2), 16),
+      );
+      const { data } = element
+        .getContext('2d')!
+        .getImageData(0, 0, element.width, element.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (sea.every((v, c) => Math.abs(v - data[i + c]!) <= 2)) count++;
+      }
+      return count / (data.length / 4);
+    });
+
+test('the sea comes with the last clue and not before, as the coast gives the country away', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/data/sea/')) asked.push(request.url());
+  });
+  await openGame(page);
+  for (const name of WRONG.slice(0, 5)) {
+    await page.waitForTimeout(300);
+    expect(asked).toEqual([]);
+    expect(await seaShare(page)).toBe(0);
+    await guess(page, name);
+  }
+  await expect(map(page)).toHaveAttribute('data-layers', /neighbours$/);
+  await expect.poll(() => seaShare(page)).toBeGreaterThan(0.2);
+  await guess(page, ANSWER);
+  await expect(result(page)).toBeVisible();
+  await expect.poll(() => seaShare(page)).toBeGreaterThan(0.2);
+});
+
+test('the map is whole without the sea file', async ({ page }) => {
+  await page.route('**/data/sea/**', (route) => route.abort());
+  await openGame(page);
+  await guess(page, ANSWER);
+  await expect(result(page)).toBeVisible();
+  await expect(map(page)).toHaveAttribute('data-layers', /neighbours$/);
+});
+
+test('a double tap zooms in where it lands', async ({ page, hasTouch }) => {
+  await openGame(page);
+  const reset = page.getByRole('button', { name: 'Reset view' });
+  const canvas = map(page).locator('canvas');
+  const picture = () =>
+    canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  await expect.poll(async () => (await picture()).length).toBeGreaterThan(5000);
+  /**
+   * The share of the picture that differs from the first one. Drawn again after
+   * a zoom, the same view differs in a few pixels, also after "Reset view".
+   */
+  const moved = () =>
+    canvas.evaluate((element: HTMLCanvasElement & { first?: ImageData }) => {
+      const copy = document.createElement('canvas');
+      copy.width = element.width;
+      copy.height = element.height;
+      const context = copy.getContext('2d')!;
+      context.drawImage(element, 0, 0);
+      const now = context.getImageData(0, 0, copy.width, copy.height);
+      element.first ??= now;
+      const { data } = element.first;
+      return now.data.filter((v, i) => v !== data[i]).length / data.length;
+    });
+  await moved();
+  const box = (await canvas.boundingBox())!;
+  const tap = (x: number, y: number) =>
+    hasTouch
+      ? page.touchscreen.tap(box.x + x, box.y + y)
+      : page.mouse.click(box.x + x, box.y + y);
+
+  // One tap, or two far apart in place or in time, do nothing.
+  const before = await picture();
+  await tap(60, 60);
+  await tap(160, 160);
+  await page.waitForTimeout(500);
+  await tap(160, 160);
+  await page.waitForTimeout(500);
+  expect(await picture()).toBe(before);
+  await expect(reset).toBeHidden();
+
+  await tap(160, 160);
+  await tap(162, 161);
+  await expect(reset).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await moved()).toBeGreaterThan(0.01);
+
+  // From the closest zoom it goes back to the whole map.
+  for (let i = 0; i < 9; i++) {
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+  }
+  await tap(160, 160);
+  await tap(160, 160);
+  await expect(reset).toBeHidden();
+  await expect.poll(moved).toBeLessThan(0.001);
 });
 
 test('reloading mid-game resumes it', async ({ page }) => {
@@ -409,5 +514,8 @@ test('the map fills the window and Escape closes it', async ({ page }) => {
   };
   await fills();
   await guess(page, ANSWER);
+  // The sea fades in once its file is there.
+  await expect(map(page)).toHaveAttribute('data-sea', 'true');
+  await page.waitForTimeout(MAP_FADE_MS);
   await fills();
 });

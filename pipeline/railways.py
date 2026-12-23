@@ -86,7 +86,11 @@ class CountryLocator:
 def split_by_country(countries: dict[str, Country], refresh: bool = False):
     """Return {iso3: [(coords, high_speed), ...]}, cached between runs."""
     source = CACHE / "rail.tsv.gz"
-    if not refresh and SPLIT_CACHE.exists() and SPLIT_CACHE.stat().st_mtime > source.stat().st_mtime:
+    # The dump is only needed to refresh the split, so it may be missing.
+    fresh = SPLIT_CACHE.exists() and (
+        not source.exists() or SPLIT_CACHE.stat().st_mtime > source.stat().st_mtime
+    )
+    if not refresh and fresh:
         with open(SPLIT_CACHE, "rb") as handle:
             return pickle.load(handle)
 
