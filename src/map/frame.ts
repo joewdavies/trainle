@@ -2,7 +2,7 @@ import type { GeoProjection } from 'd3-geo';
 import type { MapLayer } from '../lib/game';
 import { decodeLines } from '../lib/data';
 import type { CountryData, LayerName } from '../lib/types';
-import { HOME, type View } from './view';
+import { HOME_VIEW, type MapView } from '@joewdavies/minigame-kit';
 
 type Point = [number, number];
 
@@ -36,7 +36,7 @@ export function homeView(
   layers: MapLayer[],
   width: number,
   height: number,
-): View {
+): MapView {
   const points: Point[] = [];
   if (layers.includes('capital')) points.push(...extents.capital);
   if (layers.includes('border')) points.push(...extents.border);
@@ -50,7 +50,7 @@ export function homeView(
   let k = Math.min(1, width / (right - left), height / (bottom - top));
   // Step back once more so the surroundings are visible.
   if (layers.includes('neighbours')) k *= 0.75;
-  if (k >= 1) return HOME;
+  if (k >= 1) return HOME_VIEW;
   return {
     k,
     x: width / 2 - (k * (left + right)) / 2,
@@ -61,7 +61,7 @@ export function homeView(
 /** Pixels of line from a layer that are on screen in this view. */
 export function visibleLength(
   lines: Point[][],
-  view: View,
+  view: MapView,
   width: number,
   height: number,
 ): number {

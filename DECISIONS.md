@@ -40,7 +40,9 @@ Non-obvious choices, and why.
   finger pans. It is our own overlay, because iPhones allow the browser's full
   screen for video only. We also tried letting one finger pan once the map was
   zoomed in, and chose Google's way because it rests on its user studies.
-  A mouse drags to pan everywhere.
+  A mouse drags to pan everywhere. All of it is the kit's `GameMap`, shared with
+  Peakle, which also moves the last picture while a finger is down instead of
+  drawing every line again: large countries stuttered.
 - **Boundaries** are Natural Earth's German point of view
   (`ne_10m_admin_0_countries_deu`), the same as every game in the family (kit
   issue #8): Crimea is in Ukraine and Western Sahara is apart from Morocco. The

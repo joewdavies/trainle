@@ -73,33 +73,6 @@ const rows: Row[] = [
     'Kein anderes Land in der Nähe',
   ],
   [
-    'Use two fingers to move the map',
-    'Usa dos dedos para mover el mapa',
-    'Utilisez deux doigts pour déplacer la carte',
-    'Bewege die Karte mit zwei Fingern',
-  ],
-  ['Full screen', 'Pantalla completa', 'Plein écran', 'Vollbild'],
-  [
-    'Exit full screen',
-    'Salir de pantalla completa',
-    'Quitter le plein écran',
-    'Vollbild beenden',
-  ],
-  [
-    'Full screen map',
-    'Mapa a pantalla completa',
-    'Carte en plein écran',
-    'Karte im Vollbild',
-  ],
-  ['Zoom in', 'Acercar', 'Zoom avant', 'Vergrößern'],
-  ['Zoom out', 'Alejar', 'Zoom arrière', 'Verkleinern'],
-  [
-    'Reset view',
-    'Restablecer vista',
-    'Réinitialiser la vue',
-    'Ansicht zurücksetzen',
-  ],
-  [
     'The map data could not be loaded.',
     'No se han podido cargar los datos del mapa.',
     'Impossible de charger les données de la carte.',

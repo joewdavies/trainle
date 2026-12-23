@@ -11,6 +11,7 @@ import {
   ClueCard,
   CountryPicker,
   countries,
+  EndDialog,
   GameLayout,
   GameResultSection,
   getCountryName,
@@ -117,6 +118,7 @@ function Game({ day, answer, data, places }: Puzzle) {
     endRevealDone,
     finishReveal,
     resultRef,
+    restoredFinished,
   } = useDailyGame({ answer, history, day });
   useGameEvents(gameStatus, guessCount);
 
@@ -133,6 +135,7 @@ function Game({ day, answer, data, places }: Puzzle) {
   );
   const allLayers = useMemo(() => visibleLayers(MAX_GUESSES, true), []);
   const revealed = over && endRevealDone;
+  const share = <ResultShare history={history} measure={measure} />;
 
   return (
     <GameLayout
@@ -156,7 +159,7 @@ function Game({ day, answer, data, places }: Puzzle) {
               }}
               gameStatus={gameStatus}
               guessCount={guessCount}
-              share={<ResultShare history={history} measure={measure} />}
+              share={share}
             />
             <div className="rail-map-answer">
               <RailMap data={data} layers={allLayers} revealed theme={theme} />
@@ -190,6 +193,16 @@ function Game({ day, answer, data, places }: Puzzle) {
         gameStatus={gameStatus}
         endRevealDone={endRevealDone}
         onFinalRevealDone={finishReveal}
+      />
+
+      <EndDialog
+        gameStatus={gameStatus}
+        ready={revealed && !restoredFinished}
+        resultRef={resultRef}
+        headline={getCountryName(answer, language)}
+        flag={answer.code}
+        score={`${guessCount}/${MAX_GUESSES}`}
+        share={share}
       />
     </GameLayout>
   );

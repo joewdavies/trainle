@@ -3,10 +3,12 @@ import { MAP_FADE_MS } from '../../src/tokens';
 import {
   ANSWER,
   DAY_KEY,
+  endDialog,
   guess,
   input,
   map,
   openGame,
+  railMap,
   rows,
   shared,
   submit,
@@ -101,11 +103,33 @@ test('six wrong guesses lose', async ({ page }) => {
   await expect.poll(() => shared(page)).toContain('6/6');
 });
 
+test('the end popup has the answer, its flag and the other games, once', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openGame(page);
+  await page.removeLocatorHandler(endDialog(page));
+  await guess(page, ANSWER);
+  const popup = endDialog(page);
+  await expect(popup).toBeVisible();
+  await expect(popup.getByText(ANSWER)).toBeVisible();
+  await expect(popup.getByText('1/6')).toBeVisible();
+  await expect(popup.locator('img[src*="flag"]')).toHaveCount(1);
+  await expect(popup.getByRole('link', { name: 'Statle' })).toBeVisible();
+  await popup.getByRole('button', { name: 'See result' }).click();
+  await expect(popup).toHaveCount(0);
+
+  await page.reload();
+  await expect(result(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(popup).toHaveCount(0);
+});
+
 test('each wrong guess adds the next layer', async ({ page }) => {
   await openGame(page);
   const order = ['rail', 'water', 'cities', 'capital', 'border', 'neighbours'];
   for (let i = 0; i < order.length; i++) {
-    await expect(map(page)).toHaveAttribute(
+    await expect(railMap(page)).toHaveAttribute(
       'data-layers',
       order.slice(0, i + 1).join(' '),
     );
@@ -119,7 +143,7 @@ const seaShare = (page: import('@playwright/test').Page) =>
   map(page)
     .locator('canvas')
     .evaluate((element: HTMLCanvasElement) => {
-      const hex = getComputedStyle(element).getPropertyValue('--map-sea');
+      const hex = getComputedStyle(element).getPropertyValue('--mgk-map-sea');
       const sea = [1, 3, 5].map((i) =>
         parseInt(hex.trim().slice(i, i + 2), 16),
       );
@@ -151,7 +175,7 @@ test.describe('the sea file', () => {
       expect(await seaShare(page)).toBe(0);
       await guess(page, name);
     }
-    await expect(map(page)).toHaveAttribute('data-layers', /neighbours$/);
+    await expect(railMap(page)).toHaveAttribute('data-layers', /neighbours$/);
     await expect.poll(() => seaShare(page)).toBeGreaterThan(0.2);
     expect(asked).toHaveLength(1);
     await guess(page, ANSWER);
@@ -168,9 +192,9 @@ test.describe('the sea file', () => {
     await openGame(page);
     await guess(page, ANSWER);
     await expect(result(page)).toBeVisible();
-    await expect(map(page)).toHaveAttribute('data-layers', /neighbours$/);
+    await expect(railMap(page)).toHaveAttribute('data-layers', /neighbours$/);
     await expect.poll(() => asked).toBeGreaterThan(0);
-    await expect(map(page)).not.toHaveAttribute('data-sea');
+    await expect(railMap(page)).not.toHaveAttribute('data-sea');
     expect(await seaShare(page)).toBe(0);
     // The country itself is drawn.
     const drawn = () =>
@@ -245,7 +269,10 @@ test('reloading mid-game resumes it', async ({ page }) => {
 
   await expect(rows(page)).toHaveCount(2);
   await expect(rows(page).first()).toContainText(WRONG[0]!);
-  await expect(map(page)).toHaveAttribute('data-layers', 'rail water cities');
+  await expect(railMap(page)).toHaveAttribute(
+    'data-layers',
+    'rail water cities',
+  );
 });
 
 test('a finished game shows its result again, counted once', async ({
@@ -457,7 +484,7 @@ test('on a touch screen two fingers move the map, or one in full screen', async 
       ],
     );
 
-  const hint = page.locator('.rail-map-hint');
+  const hint = page.locator('.mgk-map-hint');
 
   // On the page a swipe scrolls, and the hint leaves with the finger.
   await swipeUp(async () => expect(hint).toHaveCSS('opacity', '1'));
@@ -524,7 +551,7 @@ test('the map fills the window and Escape closes it', async ({ page }) => {
       [0.02, 0.5, 0.9].every((y) =>
         document
           .elementFromPoint(innerWidth / 2, innerHeight * y)
-          ?.closest('.rail-map-full'),
+          ?.closest('.mgk-map-full'),
       ),
     );
     expect(covered).toBe(true);
@@ -534,7 +561,7 @@ test('the map fills the window and Escape closes it', async ({ page }) => {
   await fills();
   await guess(page, ANSWER);
   // The sea fades in once its file is there.
-  await expect(map(page)).toHaveAttribute('data-sea', 'true');
+  await expect(railMap(page)).toHaveAttribute('data-sea', 'true');
   await page.waitForTimeout(MAP_FADE_MS);
   await fills();
 });
