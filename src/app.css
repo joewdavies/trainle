@@ -139,3 +139,13 @@
   width: 100%;
   margin-top: var(--mgk-gap);
 }
+
+/* The terrain notices in Help & About, as in Crossworld. */
+.notices {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.notices li + li {
+  margin-top: 4px;
+}

@@ -81,7 +81,7 @@ function About() {
           Terrain Tiles
         </Anchor>
       </Text>
-      <Text size="xs" c="dimmed" component="ul" lang="en">
+      <Text className="notices" size="sm" ta="left" component="ul" lang="en">
         {TERRAIN.map((notice) => (
           <li key={notice}>{notice}.</li>
         ))}
