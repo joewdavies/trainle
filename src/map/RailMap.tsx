@@ -10,13 +10,14 @@ import {
 import { useLanguage } from '@joewdavies/minigame-kit';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MapLayer } from '../lib/game';
+import { landAtHand, loadLand } from '../lib/data';
 import type { CountryData } from '../lib/types';
 import { MAP_FADE_MS as FADE_MS } from '../tokens';
-import { draw, prepare, readColours } from './draw';
+import { draw, prepare, prepareSea, readColours } from './draw';
 import { homeView, measure, visibleLength } from './frame';
 import { fitProjection } from './projection';
 import { inverted, reliefBox } from './relief';
-import { clampView, HOME, zoomAt, type View } from './view';
+import { clampView, HOME, MAX_ZOOM, zoomAt, type View } from './view';
 
 const LAYER_NAMES: Record<MapLayer, string> = {
   rail: 'railway lines',
@@ -26,6 +27,16 @@ const LAYER_NAMES: Record<MapLayer, string> = {
   border: 'the border',
   neighbours: 'neighbouring countries',
 };
+
+type Tap = { x: number; y: number; time: number };
+/** The longest press, and the longest pause between the two of a double tap. */
+const TAP_MS = 300;
+/** Pixels a finger may slip during a tap, and between the two. */
+const TAP_SLACK = 10;
+const DOUBLE_TAP_SLACK = 30;
+const TAP_ZOOM_MS = 200;
+const apart = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y);
 
 type Props = {
   data: CountryData;
@@ -58,8 +69,55 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       image.onload = null;
     };
   }, [revealed, data.iso3]);
+  /** The land, which leaves the sea, once loaded: only with the last clue. */
+  const withSea = layers.includes('neighbours');
+  const [land, setLand] = useState(() => {
+    const at = withSea && landAtHand(data);
+    return at ? { ...at, since: 0 } : null;
+  });
+  useEffect(() => {
+    if (!withSea || land?.iso3 === data.iso3) return;
+    let gone = false;
+    loadLand(data).then(
+      (at) => {
+        if (!gone) setLand({ ...at, since: performance.now() });
+      },
+      () => {}, // Offline: the map is complete without it.
+    );
+    return () => {
+      gone = true;
+    };
+  }, [withSea, data]);
   const view = useRef<View>(HOME);
   const paint = useRef<() => void>(() => {});
+  /** The running move started by `ease`, if any. */
+  const easing = useRef(0);
+  /** Move to a view gently, or at once when reduced motion is asked for. */
+  const ease = (to: View, duration: number) => {
+    cancelAnimationFrame(easing.current);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      view.current = to;
+      paint.current();
+      return;
+    }
+    const from = view.current;
+    const start = performance.now();
+    easing.current = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
+      const e = t * (2 - t);
+      // The last step is the view itself, not a rounding error beside it.
+      view.current =
+        t === 1
+          ? to
+          : {
+              k: from.k + (to.k - from.k) * e,
+              x: from.x + (to.x - from.x) * e,
+              y: from.y + (to.y - from.y) * e,
+            };
+      paint.current();
+      if (t < 1) easing.current = requestAnimationFrame(step);
+    });
+  };
   // A clue added while playing draws the eye, as Statle's clues do.
   const [firstCount] = useState(layers.length);
   const fresh = !revealed && layers.length > firstCount;
@@ -89,6 +147,13 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
     };
   }, [data, size.width, size.height]);
   const map = scene?.map;
+  const sea = useMemo(
+    () =>
+      scene && land?.iso3 === data.iso3
+        ? prepareSea(land.rings, scene.projection)
+        : null,
+    [scene, land, data.iso3],
+  );
 
   const home = scene
     ? homeView(scene.extents, layers, size.width, size.height)
@@ -109,6 +174,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   >(null);
   useEffect(() => {
     if (!scene) return;
+    cancelAnimationFrame(easing.current);
     const from = view.current;
     const last = framed.current;
     const fresh = last?.map !== scene.map;
@@ -140,19 +206,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       view.current = home;
       return;
     }
-    const start = performance.now();
-    let frame = requestAnimationFrame(function step(now) {
-      const t = Math.min(1, Math.max(0, (now - start) / FADE_MS));
-      const e = t * (2 - t);
-      view.current = {
-        k: from.k + (home.k - from.k) * e,
-        x: from.x + (home.x - from.x) * e,
-        y: from.y + (home.y - from.y) * e,
-      };
-      paint.current();
-      if (t < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
+    ease(home, FADE_MS);
   }, [scene, home.k, home.x, home.y]);
 
   useEffect(() => {
@@ -201,7 +255,11 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
         alpha[layer] = value;
         if (value < 1) fading = true;
       }
+      const seaAlpha =
+        still || !land ? 1 : Math.min(1, (now - land.since) / FADE_MS);
+      if (sea && seaAlpha < 1) fading = true;
       draw(context, map, {
+        sea: sea ? { path: sea, alpha: seaAlpha } : undefined,
         view: view.current,
         ratio,
         width: size.width,
@@ -246,9 +304,12 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       document.removeEventListener('visibilitychange', restore);
       element.removeEventListener('contextrestored', restore);
     };
-  }, [map, layers.join(), revealed, shade, theme, language, size.width, size.height]); // prettier-ignore
+  }, [map, sea, layers.join(), revealed, shade, theme, language, size.width, size.height]); // prettier-ignore
+
+  useEffect(() => () => cancelAnimationFrame(easing.current), []);
 
   const apply = (next: View) => {
+    cancelAnimationFrame(easing.current);
     view.current = clampView(next, size.width, size.height);
     setMoved(true);
     paint.current();
@@ -256,15 +317,31 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   const zoom = (factor: number) =>
     apply(zoomAt(view.current, factor, size.width / 2, size.height / 2));
   const reset = () => {
+    cancelAnimationFrame(easing.current);
     view.current = home;
     setMoved(false);
     paint.current();
+  };
+
+  /** A double tap zooms in on its spot, and from the closest zoom goes home. */
+  const doubleTap = (x: number, y: number) => {
+    const out = view.current.k >= MAX_ZOOM * 0.99;
+    setMoved(!out);
+    ease(
+      out
+        ? home
+        : clampView(zoomAt(view.current, 2, x, y), size.width, size.height),
+      TAP_ZOOM_MS,
+    );
   };
 
   // A mouse or pen drags to pan. On a touch screen one finger scrolls the page
   // past the map, and two fingers pan and pinch it, so the map never traps a
   // swipe. In full screen one finger pans too. Both are what Google Maps does.
   const pointers = useRef(new Map<number, { x: number; y: number }>());
+  /** The press that may become a tap, and the tap that may become a double. */
+  const press = useRef<Tap | null>(null);
+  const tap = useRef<Tap | null>(null);
   const position = (event: { clientX: number; clientY: number }) => {
     const rect = canvas.current!.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -272,11 +349,19 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
   const onPointerDown = (event: React.PointerEvent) => {
     canvas.current!.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, position(event));
+    // A second finger makes it a pinch, not a tap.
+    press.current =
+      pointers.current.size === 1 && event.button === 0
+        ? { ...position(event), time: event.timeStamp }
+        : null;
   };
   const onPointerMove = (event: React.PointerEvent) => {
     const previous = pointers.current.get(event.pointerId);
     if (!previous) return;
     const next = position(event);
+    if (press.current && apart(press.current, next) > TAP_SLACK) {
+      press.current = null;
+    }
     const other = [...pointers.current].find(([id]) => id !== event.pointerId);
     pointers.current.set(event.pointerId, next);
     const current = view.current;
@@ -314,6 +399,27 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
       setHint(true);
     }
     pointers.current.delete(event.pointerId);
+    const pressed = press.current;
+    press.current = null;
+    if (
+      !pressed ||
+      event.type === 'pointercancel' ||
+      event.timeStamp - pressed.time > TAP_MS
+    ) {
+      tap.current = null;
+      return;
+    }
+    const first = tap.current;
+    if (
+      first &&
+      pressed.time - first.time < TAP_MS &&
+      apart(first, pressed) < DOUBLE_TAP_SLACK
+    ) {
+      tap.current = null;
+      doubleTap(pressed.x, pressed.y);
+    } else {
+      tap.current = { ...pressed, time: event.timeStamp };
+    }
   };
 
   useEffect(() => {
@@ -408,6 +514,7 @@ export function RailMap({ data, layers, revealed, theme }: Props) {
         ref={box}
         data-testid="map"
         data-layers={layers.join(' ')}
+        data-sea={sea ? true : undefined}
       >
         <canvas
           ref={canvas}

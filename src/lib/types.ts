@@ -33,6 +33,8 @@ export type LayerName =
 
 export type CountryData = {
   iso3: string;
+  /** From the index, not the file: which version of the data this is. */
+  hash?: string;
   name: { en: string; es: string };
   aliases: string[];
   fact: Names | null;

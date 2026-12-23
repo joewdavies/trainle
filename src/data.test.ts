@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { geoDistance } from 'd3-geo';
+import { geoArea, geoDistance } from 'd3-geo';
 import { describe, expect, test } from 'vitest';
 import all from '../public/data/all-countries.json';
 import index from '../public/data/index.json';
@@ -63,6 +63,25 @@ describe('published data', () => {
       Math.max(...points.map((p) => geoDistance(p, data.centroid))),
     ).toBeLessThan(1.6);
   });
+});
+
+test.each(index.countries)('$iso3 has a sea', ({ iso3, hash }) => {
+  const read = (folder: string) =>
+    readFileSync(`public/data/${folder}/${iso3}.json`);
+  const { scale } = JSON.parse(read('countries').toString()) as CountryData;
+  const bytes = read('sea');
+  expect(gzipSync(bytes).length).toBeLessThan(60_000);
+  const { country, land } = JSON.parse(bytes.toString()) as {
+    country: string;
+    land: number[][];
+  };
+  expect(country, 'run pipeline/sea.py after build.py').toBe(hash);
+  const areas = decodeLines(land, scale).map((ring) =>
+    geoArea({ type: 'Polygon', coordinates: [ring] }),
+  );
+  expect(areas.length).toBeGreaterThan(0);
+  // A ring running the wrong way round covers the rest of the globe instead.
+  expect(Math.max(...areas)).toBeLessThan(2 * Math.PI);
 });
 
 /** Remote islands, where the last clue says there is nobody nearby. */

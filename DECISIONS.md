@@ -53,6 +53,10 @@ Non-obvious choices, and why.
   a coastal country's outline and gave it away on guess two. Only countries with
   next to no inland water keep it. Rivers and lakes are clipped to the country,
   so none run across the border.
+- **The sea** and large lakes are blue only with the last clue and on the result,
+  because the coast gives the country away. The file is not even requested
+  earlier. Near the country the land is made of the lines already drawn; further
+  out it is coarser Natural Earth land.
 - **Neighbours** are every other country outline near the frame, so islands such
   as Japan still get something. New Zealand has none, and the map says so.
 - **Difficulty** score: 0.5 population + 0.3 route length + 0.2 high-speed length

@@ -10,6 +10,7 @@
   --map-neighbours: #c1c7cd;
   --map-city: var(--mantine-color-gray-8);
   --map-halo: var(--mantine-color-gray-0);
+  --map-sea: #b4e1e9;
   --map-shadow: rgba(0, 0, 0, 0.3);
 }
 
@@ -22,5 +23,6 @@
   --map-neighbours: #44484e;
   --map-city: var(--mantine-color-gray-1);
   --map-halo: var(--mantine-color-dark-8);
+  --map-sea: #22384a;
   --map-shadow: rgba(0, 0, 0, 0.7);
 }

@@ -70,6 +70,10 @@ mid-game resumes it`).
   endings when scripting edits: on Windows the default codec fails on the
   accented text in the pipeline files and docs.
 
+- `python pipeline/sea.py` writes `public/data/sea` from the published countries
+  (about two and a half minutes). Run it after `build.py`: its land is made of the
+  lines in the country files, so that the sea meets them exactly.
+
 ## Analytics
 
 - GoatCounter (`trainle.goatcounter.com`): the script is in `index.html`, and

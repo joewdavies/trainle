@@ -54,7 +54,7 @@ A free daily geography game. One puzzle a day, six guesses, no account needed.
 The network is always fitted to the frame, so its size gives nothing away.
 
 > [!TIP]
-> On a phone, pinch to zoom, or open the map in full screen to move it with one
+> Double-tap or pinch to zoom, or open the map in full screen to move it with one
 > finger.
 
 ## More daily games
@@ -112,6 +112,7 @@ minutes):
 pip install -r pipeline/requirements.txt
 python pipeline/fetch.py            # raw files into pipeline/cache (not committed)
 python pipeline/build.py            # writes public/data and pipeline/report.md
+python pipeline/sea.py              # then the sea around each country, public/data/sea
 npm test                            # checks the new data
 ```
 

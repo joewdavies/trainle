@@ -18,6 +18,7 @@ export type Colours = Record<
   | 'neighbours'
   | 'city'
   | 'halo'
+  | 'sea'
   | 'shadow',
   string
 >;
@@ -34,6 +35,7 @@ export function readColours(element: Element): Colours {
     neighbours: value('neighbours'),
     city: value('city'),
     halo: value('halo'),
+    sea: value('sea'),
     shadow: value('shadow'),
   };
 }
@@ -70,6 +72,23 @@ export function prepare(
   };
 }
 
+/**
+ * Everything but the land, for the even-odd rule. It starts from a rectangle
+ * past any view, not from the globe, so that a gap in the projection (at the
+ * pole, north of Russia) is sea too.
+ */
+export function prepareSea(
+  land: [number, number][][],
+  projection: GeoProjection,
+): Path2D {
+  const path = new Path2D();
+  const add = geoPath(projection, path as unknown as CanvasRenderingContext2D);
+  path.rect(-1e5, -1e5, 2e5, 2e5);
+  // Ring by ring, so that a lake in the land turns back into water.
+  for (const ring of land) add({ type: 'Polygon', coordinates: [ring] });
+  return path;
+}
+
 /** The railways are the puzzle: coasts and borders stay thinner than they are. */
 export const LINE_WIDTHS = {
   neighbours: 0.5,
@@ -91,6 +110,8 @@ type DrawOptions = {
   /** Lift the country off the page with a drop shadow, as in the result. */
   shadow: boolean;
   language: Language;
+  /** The sea and large lakes, with the last clue, and how far they faded in. */
+  sea?: { path: Path2D; alpha: number };
   /**
    * Hillshade over the country, at the place the unzoomed map gives it. On a
    * dark map the image comes inverted and lightens instead of darkening.
@@ -118,6 +139,7 @@ export function draw(
     labels,
     shadow,
     language,
+    sea,
     relief,
   }: DrawOptions,
 ): void {
@@ -144,7 +166,15 @@ export function draw(
     context.stroke(path);
   };
 
+  const fillSea = () => {
+    if (!sea) return;
+    context.globalAlpha = sea.alpha;
+    context.fillStyle = colours.sea;
+    context.fill(sea.path, 'evenodd');
+  };
+
   const widths = LINE_WIDTHS;
+  fillSea();
   stroke(
     'neighbours',
     map.paths.neighbours,
@@ -160,6 +190,11 @@ export function draw(
     context.shadowOffsetY = 4 * ratio;
     context.fillStyle = colours.halo;
     context.fill(map.paths.border);
+    context.restore();
+    // The country now covers its own lakes: fill them again.
+    context.save();
+    context.clip(map.paths.border);
+    fillSea();
     context.restore();
   }
   if (relief && alpha.border !== undefined) {
