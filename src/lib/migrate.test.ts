@@ -97,3 +97,11 @@ test.each([':state', ':finished', 'trainleHistory.v1', 'trainle-lang'])(
     expect(localStorage.getItem(kept)).toBeNull();
   },
 );
+
+test('an old language does not replace a newer choice', () => {
+  localStorage.setItem('trainle:language', '"es"');
+  localStorage.setItem('trainle-lang', 'de');
+  migrate(history);
+  expect(localStorage.getItem('trainle-lang')).toBe('de');
+  expect(localStorage.getItem('trainle:language')).toBeNull();
+});

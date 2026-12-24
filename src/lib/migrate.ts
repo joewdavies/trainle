@@ -25,7 +25,9 @@ function save(key: string, value: string): boolean {
 
 function moveSetting(from: string, to: string) {
   const value = parse(localStorage.getItem(from));
-  if (typeof value !== 'string' || save(to, value)) {
+  // A choice made since then stands.
+  const newer = localStorage.getItem(to) !== null;
+  if (typeof value !== 'string' || newer || save(to, value)) {
     localStorage.removeItem(from);
   }
 }
