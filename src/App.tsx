@@ -184,6 +184,7 @@ function Game({ day, answer, data, places }: Puzzle) {
           setValue={setValue}
           guesses={guesses}
           onGuess={guess}
+          onScreenKeyboard
         />
       )}
 
