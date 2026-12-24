@@ -14,6 +14,24 @@ function parse(raw: string | null): unknown {
   }
 }
 
+/**
+ * Whether the copy is really there. Full storage does not throw (the kit only
+ * warns), and an original may not go before its copy is saved.
+ */
+function save(key: string, value: string): boolean {
+  localStorage.setItem(key, value);
+  return localStorage.getItem(key) === value;
+}
+
+function moveSetting(from: string, to: string) {
+  const value = parse(localStorage.getItem(from));
+  // A choice made since then stands.
+  const newer = localStorage.getItem(to) !== null;
+  if (typeof value !== 'string' || newer || save(to, value)) {
+    localStorage.removeItem(from);
+  }
+}
+
 function migrateRound(key: string, day: string, history: HistoryService) {
   const round = parse(localStorage.getItem(key)) as {
     iso3?: string;
@@ -29,7 +47,7 @@ function migrateRound(key: string, day: string, history: HistoryService) {
       ? round.status
       : 'playing';
 
-  localStorage.setItem(
+  let saved = save(
     `trainle:daily:${day}:state`,
     JSON.stringify({
       guesses: Array.from({ length: MAX_GUESSES }, (_, i) => names[i] ?? ''),
@@ -38,7 +56,7 @@ function migrateRound(key: string, day: string, history: HistoryService) {
     }),
   );
   if (status !== 'playing') {
-    localStorage.setItem(`trainle:daily:${day}:finished`, status);
+    saved = save(`trainle:daily:${day}:finished`, status) && saved;
     history.upsert(
       history.buildRecord({
         date: day,
@@ -49,27 +67,23 @@ function migrateRound(key: string, day: string, history: HistoryService) {
         finishedAt: new Date(`${day}T12:00:00`).getTime(),
       }),
     );
+    saved &&= history
+      .getAll()
+      .some((g) => g.date === day && g.countryCode === answer.code);
   }
-  localStorage.removeItem(key);
+  if (saved) localStorage.removeItem(key);
 }
 
 export function migrate(history: HistoryService): void {
   try {
-    const language = parse(localStorage.getItem('trainle:language'));
-    if (typeof language === 'string') {
-      localStorage.setItem('trainle-lang', language);
-    }
-    const theme = parse(localStorage.getItem('trainle:theme'));
-    if (typeof theme === 'string') {
-      localStorage.setItem('mantine-color-scheme-value', theme);
-    }
+    moveSetting('trainle:language', 'trainle-lang');
+    moveSetting('trainle:theme', 'mantine-color-scheme-value');
     for (const key of Object.keys(localStorage)) {
       const day = OLD_ROUND.exec(key)?.[1];
       if (day) migrateRound(key, day, history);
     }
-    for (const key of ['language', 'theme', 'seen-help', 'stats']) {
-      localStorage.removeItem(`trainle:${key}`);
-    }
+    localStorage.removeItem('trainle:seen-help');
+    localStorage.removeItem('trainle:stats');
   } catch {
     // Storage is blocked or full; the game still works.
   }

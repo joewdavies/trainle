@@ -565,3 +565,47 @@ test('the map fills the window and Escape closes it', async ({ page }) => {
   await page.waitForTimeout(MAP_FADE_MS);
   await fills();
 });
+
+for (const [name, spoil] of [
+  [
+    'blocked',
+    () =>
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        get() {
+          throw new DOMException('blocked', 'SecurityError');
+        },
+      }),
+  ],
+  [
+    'full',
+    () => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('full', 'QuotaExceededError');
+      };
+    },
+  ],
+  [
+    'damaged',
+    () =>
+      localStorage.setItem(
+        'trainleHistory.v1',
+        '{"v":1,"items":[null,{"date":"2026-12-22"}]}',
+      ),
+  ],
+] as const) {
+  // The fixture fails the test on any uncaught error.
+  test(`the game opens and plays with browser storage ${name}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(spoil);
+    await openGame(page);
+    await guess(page, WRONG[0]!);
+    await guess(page, ANSWER);
+    await expect(result(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Open stats' }).click();
+    await expect(
+      page.getByRole('dialog', { name: 'Statistics' }),
+    ).toBeVisible();
+  });
+}
