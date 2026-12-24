@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { history } from '../game';
 import { migrate } from './migrate';
 
 beforeEach(() => localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
 
 const round = (iso3: string, guesses: string[], status: string) =>
   JSON.stringify({ iso3, guesses, status });
@@ -61,3 +62,38 @@ test('ignores broken data', () => {
   expect(() => migrate(history)).not.toThrow();
   expect(history.getAll()).toEqual([]);
 });
+
+test.each([':state', ':finished', 'trainleHistory.v1', 'trainle-lang'])(
+  'full storage: an original stays until its copy is saved (%s)',
+  (unsaved) => {
+    const old = {
+      'trainle:daily:2026-12-07': round('ESP', ['FRA', 'ESP'], 'won'),
+      'trainle:language': '"es"',
+    };
+    for (const [key, value] of Object.entries(old)) {
+      localStorage.setItem(key, value);
+    }
+    // As the kit does it: a warning, no error.
+    const setItem = Storage.prototype.setItem;
+    const full = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(function (this: Storage, key, value) {
+        if (!key.endsWith(unsaved)) setItem.call(this, key, value);
+      });
+    migrate(history);
+    const kept =
+      unsaved === 'trainle-lang'
+        ? 'trainle:language'
+        : 'trainle:daily:2026-12-07';
+    for (const [key, value] of Object.entries(old)) {
+      expect(localStorage.getItem(key)).toBe(key === kept ? value : null);
+    }
+
+    // Room again on a later visit: nothing was lost.
+    full.mockRestore();
+    migrate(history);
+    expect(history.getAll()).toHaveLength(1);
+    expect(localStorage.getItem('trainle-lang')).toBe('es');
+    expect(localStorage.getItem(kept)).toBeNull();
+  },
+);
