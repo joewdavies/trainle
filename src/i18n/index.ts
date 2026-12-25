@@ -5,6 +5,24 @@ type Row = [en: string, es: string, fr: string, de: string];
 
 const rows: Row[] = [
   [
+    'Trainle is a free daily geography game. Guess the mystery country from a map of its railways, in up to 6 tries.',
+    'Trainle es un juego de geografía diario y gratuito. Adivina el país misterioso a partir de un mapa de sus ferrocarriles, en 6 intentos como máximo.',
+    'Trainle est un jeu de géographie quotidien et gratuit. Devinez le pays mystère à partir d’une carte de ses voies ferrées, en 6 essais maximum.',
+    'Trainle ist ein kostenloses tägliches Geografiespiel. Errate das gesuchte Land anhand einer Karte seiner Bahnstrecken, in höchstens 6 Versuchen.',
+  ],
+  [
+    'You start with the railways alone. Each wrong guess adds something to the map, such as rivers and lakes, cities or the border, and shows how far away you are and in which direction.',
+    'Empiezas solo con los ferrocarriles. Cada fallo añade algo al mapa, como ríos y lagos, ciudades o la frontera, y te muestra a qué distancia estás y en qué dirección.',
+    'Vous commencez avec les seules voies ferrées. Chaque erreur ajoute un élément à la carte, comme les cours d’eau et les lacs, les villes ou la frontière, et indique à quelle distance vous êtes et dans quelle direction.',
+    'Du beginnst nur mit den Bahnstrecken. Jeder falsche Versuch ergänzt etwas auf der Karte, zum Beispiel Flüsse und Seen, Städte oder die Grenze, und zeigt, wie weit du entfernt bist und in welcher Richtung das Ziel liegt.',
+  ],
+  [
+    'Everyone gets the same country, and a new one arrives at midnight.',
+    'Todos reciben el mismo país, y a medianoche llega uno nuevo.',
+    'Tout le monde reçoit le même pays, et un nouveau arrive à minuit.',
+    'Alle bekommen dasselbe Land, und um Mitternacht kommt ein neues.',
+  ],
+  [
     'Guess the country from its railways',
     'Adivina el país por sus ferrocarriles',
     'Devinez le pays grâce à ses voies ferrées',

@@ -609,3 +609,29 @@ for (const [name, spoil] of [
     ).toBeVisible();
   });
 }
+
+test('the About section waits below the first screen, in every language', async ({
+  page,
+}) => {
+  await openGame(page);
+  for (const [language, title] of [
+    ['en', 'About Trainle'],
+    ['es', 'Sobre Trainle'],
+    ['fr', 'À propos de Trainle'],
+    ['de', 'Über Trainle'],
+  ] as const) {
+    await page.evaluate(
+      (l) => localStorage.setItem('trainle-lang', l),
+      language,
+    );
+    await page.reload();
+    const about = page.getByRole('region', { name: title });
+    await expect(about.getByRole('link', { name: 'Statle' })).toBeVisible();
+    const { y } = (await about.boundingBox())!;
+    expect(y).toBeGreaterThanOrEqual(page.viewportSize()!.height);
+    // Translated: only English has the English sentence.
+    await expect(about.getByText('is a free daily geography game')).toHaveCount(
+      language === 'en' ? 1 : 0,
+    );
+  }
+});

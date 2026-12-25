@@ -147,6 +147,15 @@ function Game({ day, answer, data, places }: Puzzle) {
       }
       prompt={t("Guess today's country!")}
       playing={!over}
+      about={[
+        t(
+          'Trainle is a free daily geography game. Guess the mystery country from a map of its railways, in up to 6 tries.',
+        ),
+        t(
+          'You start with the railways alone. Each wrong guess adds something to the map, such as rivers and lakes, cities or the border, and shows how far away you are and in which direction.',
+        ),
+        t('Everyone gets the same country, and a new one arrives at midnight.'),
+      ]}
     >
       {revealed ? (
         <>
