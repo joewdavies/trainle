@@ -8,22 +8,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      manifest: {
-        name: 'Trainle',
-        short_name: 'Trainle',
-        description: 'A daily game: guess the country from its railways.',
-        start_url: '/trainle/',
-        scope: '/trainle/',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#ffffff', // token-ok: the manifest takes no tokens
-        theme_color: '#006E5C', // token-ok: the manifest takes no tokens
-        icons: [192, 512].map((size) => ({
-          src: `android-chrome-${size}x${size}.png`,
-          sizes: `${size}x${size}`,
-          type: 'image/png',
-        })),
-      },
+      // The page links public/site.webmanifest, as every game does.
+      manifest: false,
       workbox: {
         // The shell and country lists are precached; each country's map is
         // cached when first used (its URL carries a content hash).

@@ -5,6 +5,12 @@ type Row = [en: string, es: string, fr: string, de: string];
 
 const rows: Row[] = [
   [
+    'Guess the country from its railways',
+    'Adivina el país por sus ferrocarriles',
+    'Devinez le pays grâce à ses voies ferrées',
+    'Errate das Land anhand seiner Bahnstrecken',
+  ],
+  [
     'You only see the railways of the mystery country. Thick coloured lines are high-speed railways.',
     'Solo ves los ferrocarriles del país misterioso. Las líneas gruesas de color son de alta velocidad.',
     'Vous ne voyez que les voies ferrées du pays mystère. Les lignes épaisses en couleur sont à grande vitesse.',

@@ -73,7 +73,7 @@ export function App() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    document.title = `Trainle — ${t("Guess today's country!")}`;
+    document.title = `Trainle — ${t('Guess the country from its railways')}`;
   }, [t]);
 
   const load = useCallback(() => {
