@@ -189,6 +189,8 @@ function Game({ day, answer, data, places }: Puzzle) {
       )}
 
       <GuessList
+        // Drawn anew below the result: pushed down, it counts as a layout shift.
+        key={String(revealed)}
         slots={slots}
         guessCount={guessCount}
         gameStatus={gameStatus}
